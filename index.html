@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="pecoyomi" />
   <title>pecoyomi</title>
-  <!-- pecoyomi v1.29 -->
+  <!-- pecoyomi v1.30 -->
   <style>
     :root{
       --bg:#FFFAFC;
@@ -1377,9 +1377,13 @@
         inset 0 1px 0 rgba(255,255,255,.72),
         inset 0 -1px 0 rgba(70,60,50,.055);
     }
-    #editDialog .edit-cancel-area{
-      /* 休日カレンダーとの間に、少し大きめの呼吸をつくる */
+    #editDialog .edit-save-area{
+      /* 休日確認を終えてから、保存 / 中止の意思決定へ移るための呼吸 */
       margin-top:34px;
+    }
+    #editDialog .edit-cancel-area{
+      /* 保存と中止は同じ「編集を終える」選択肢として近くに置く */
+      margin-top:12px;
     }
     #editDialog .edit-delete-area{
       /* 危険操作の存在が下端から少し見える距離感に寄せる */
@@ -1979,7 +1983,6 @@
 【日ごと】1日｜十字架 … の形式"></textarea>
         <div class="actions">
           <button class="action secondary" id="parseBtn">カレンダー化</button>
-          <button class="action hidden" id="saveBtn">この内容で保存</button>
         </div>
         <div id="parseReport" class="report hidden"></div>
 
@@ -1991,6 +1994,10 @@
           </div>
           <div class="holiday-editor-days" id="holidayEditorDays"></div>
         </section>
+
+        <div class="actions edit-save-area hidden" id="saveArea">
+          <button class="action" id="saveBtn">この内容で保存</button>
+        </div>
 
         <div class="actions edit-cancel-area">
           <button class="action secondary" id="cancelEditBtn">編集中止</button>
@@ -2812,7 +2819,7 @@
     const data=currentMonthData();
     $('rawInput').value=data?.raw || '';
     $('parseReport').classList.add('hidden');
-    $('saveBtn').classList.add('hidden');
+    $('saveArea').classList.add('hidden');
     $('holidayEditor').classList.add('hidden');
     $('holidayEditorDays').innerHTML='';
     state.pending=null;
@@ -2915,14 +2922,14 @@
         ${v.warnings.length ? `<br><br>⚠️ ${v.warnings.map(escapeHtml).join('<br>⚠️ ')}` : '<br><br>✓ 大きな抜けは見つかりませんでした。'}
       `;
       box.classList.remove('hidden');
-      $('saveBtn').classList.remove('hidden');
+      $('saveArea').classList.remove('hidden');
       renderHolidayEditor(data);
     }catch(e){
       state.pending=null;
       box.className='report bad';
       box.textContent=e.message;
       box.classList.remove('hidden');
-      $('saveBtn').classList.add('hidden');
+      $('saveArea').classList.add('hidden');
       $('holidayEditor').classList.add('hidden');
       $('holidayEditorDays').innerHTML='';
     }
