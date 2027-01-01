@@ -1938,6 +1938,7 @@ button.year-row:active{background:#ffffff9c;}
 #yearBack .year-back-copy{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1;transform:translateY(2px);}
 #yearBack svg{display:block;width:12px;height:7px;flex:none;margin:0;}
 #yearEmpty{margin:auto 0;text-align:center;}
+#yearAdd{display:block;width:100%;font-size:13px;min-height:42px;}
 #yearDetail{width:100vw;height:var(--app-shell-height,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)));max-width:none;max-height:none;margin:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);padding:14px 14px 12px;background:transparent;box-shadow:none;border:0;border-radius:0;overflow:hidden;outline:none;}
 #yearDetail::backdrop{background:rgba(247,244,250,.22);backdrop-filter:blur(16px) saturate(112%);-webkit-backdrop-filter:blur(16px) saturate(112%);opacity:0;transition:opacity 120ms ease;}
 #yearDetail.is-visible::backdrop{opacity:1;}
@@ -2068,7 +2069,7 @@ html.year-compact #yearBack{min-height:39px;}
   <section id="yearScreen" aria-label="年間リーディング" aria-hidden="true" inert>
     <div class="year-shell">
       <button type="button" class="year-heading" id="yearEdit" aria-label="年間リーディングを追加 / 編集"><span id="yearNumber">2027</span><span class="year-edit-dot" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 20 1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></span></span></button>
-      <div id="yearContents"><div id="yearTable"></div><div id="yearSections"></div><div id="yearEmpty" class="hidden"><p>この年の年間リーディングは未登録だよ。</p><button class="action secondary" id="yearAdd">年間リーディングを追加 / 編集</button></div></div>
+      <div id="yearContents"><div id="yearTable"></div><div id="yearSections"></div><div id="yearEmpty" class="hidden"><p>この年の年間リーディングは未登録だよ。</p><button class="subbtn" id="yearAdd">年間リーディングを追加 / 編集</button></div></div>
       <button id="yearBack"><span class="year-back-copy"><span>MONTHLY READING</span><svg viewBox="0 0 12 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m1 1 5 5 5-5"/></svg></span></button>
     </div>
   </section>
@@ -2096,6 +2097,7 @@ html.year-compact #yearBack{min-height:39px;}
         <p class="year-error" id="yearError" role="alert"></p>
         <div class="actions edit-save-area"><button class="action" id="yearSave">この内容で保存</button></div>
         <div class="actions edit-cancel-area"><button class="action secondary" id="yearCancel">編集中止</button></div>
+        <div class="actions edit-delete-area" id="yearDeleteArea"></div>
       </div>
     </div>
   </dialog>
@@ -3064,6 +3066,30 @@ html.year-compact #yearBack{min-height:39px;}
     area.appendChild(btn);
   }
 
+  function renderYearDelete(year){
+    const area=$('yearDeleteArea');
+    area.innerHTML='';
+    if(!yearRecords[String(year)]) return;
+    const btn=document.createElement('button');
+    btn.className='action danger';
+    btn.textContent='この年を削除';
+    btn.addEventListener('click',()=>{
+      const y=Number(year);
+      if(!Number.isInteger(y)) return;
+      if(confirm(`${y}年の年間リーディングを削除する？`)){
+        const old=yearRecords;
+        const next={...yearRecords};
+        delete next[String(y)];
+        yearRecords=next;
+        try{saveYears();}catch(e){yearRecords=old;$('yearError').textContent='削除できなかったよ。端末の空き容量や設定を確認してね。';return;}
+        if(yearView===y) renderYear();
+        closeYearEditor();
+        if($('yearDetail').open) closeYearDetail();
+      }
+    });
+    area.appendChild(btn);
+  }
+
   $('parseBtn').addEventListener('click',()=>{
     const box=$('parseReport');
     try{
@@ -3534,11 +3560,12 @@ html.year-compact #yearBack{min-height:39px;}
     $('yearEditYear').readOnly=fromDetail;
     $('yearRaw').value=currentYearData()?.raw||(yearView===2027?yearDraft:'');
     $('yearError').textContent='';$('yearFile').value='';
+    renderYearDelete(yearView);
     fadeInDialog(dlg);
     dlg.querySelector('.modal-body').scrollTop=0;
     $('yearRaw').scrollTop=0;
   }
-  $('yearEditYear').addEventListener('change',()=>{const y=Number($('yearEditYear').value);$('yearRaw').value=yearRecords[String(y)]?.raw||(y===2027?yearDraft:'');});
+  $('yearEditYear').addEventListener('change',()=>{const y=Number($('yearEditYear').value);$('yearRaw').value=yearRecords[String(y)]?.raw||(y===2027?yearDraft:'');renderYearDelete(y);});
   $('yearFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{$('yearRaw').value=await f.text();$('yearError').textContent='原文を読み込んだよ。「この内容で保存」で登録。';}catch{$('yearError').textContent='ファイルを読み込めなかったよ。';}});
   $('yearSave').onclick=()=>{try{const y=Number($('yearEditYear').value);if(!Number.isInteger(y)||y<1900||y>9999)throw Error('対象年を確認してね。');const raw=$('yearRaw').value;parseYearRaw(raw);const old=yearRecords;yearRecords={...yearRecords,[y]:{raw}};try{saveYears();}catch(e){yearRecords=old;throw Error('保存できなかったよ。端末の空き容量や設定を確認してね。');}yearView=y;renderYear();closeYearEditor();if(yearEditorFromDetail&&$('yearDetail').open){makeYearDetail();scrollYearFocus(yearDetailFocus);$('yearDetailBody').scrollTop=yearDetailScroll;}}catch(e){$('yearError').textContent=e.message;}};
   $('yearCancel').onclick=closeYearEditor;$('yearEdit').onclick=()=>openYearEditor();$('yearAdd').onclick=()=>openYearEditor();$('yearDetailEdit').onclick=()=>openYearEditor(true);$('yearDetailClose').onclick=closeYearDetail;
