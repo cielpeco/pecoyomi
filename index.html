@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="pecoyomi" />
   <title>pecoyomi</title>
-  <!-- pecoyomi v1.36 -->
+  <!-- pecoyomi v1.37 -->
   <style>
     :root{
       --bg:#FFFAFC;
@@ -1968,6 +1968,13 @@ button.year-row:active{background:#ffffff9c;}
 html.year-onstage{overflow:hidden;overscroll-behavior:none;}
 .app.year-offstage{visibility:hidden!important;transform:none!important;pointer-events:none;}
 #yearScreen,#yearAtmosphere,#yearPullGlow{bottom:auto;height:var(--stable-screen-height,100dvh);}
+/* v1.37 — after the keyboard closes, use the visible annual canvas, not the boot height.
+   Keep the atmosphere independent of the UI and cover any exposed canvas with its end color. */
+html.year-settled:not(.year-leaving),html.year-settled:not(.year-leaving) body{background:#FFE4F7;}
+html.year-settled #yearScreen{top:var(--year-stage-top,0px);height:var(--year-stage-height,var(--stable-screen-height,100dvh));}
+html.year-settled #yearAtmosphere{height:max(var(--stable-screen-height,100dvh),calc(var(--year-stage-height,100dvh) + var(--year-stage-top,0px)),100lvh);}
+html.year-settled #yearDetail{height:calc(var(--year-stage-height,var(--stable-screen-height,100dvh)) - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+
 #yearNumber{font-size:min(clamp(58px,calc(var(--stable-screen-height,100vh) * .125),112px),27vw);}
 html.year-compact #yearNumber{font-size:min(66px,27vw);}
 html.year-compact #yearScreen .year-shell{gap:3px;}
@@ -3473,27 +3480,74 @@ html.year-compact #yearBack{min-height:39px;}
   window.visualViewport?.addEventListener('resize',scheduleYearEditorViewport);
   window.visualViewport?.addEventListener('scroll',scheduleYearEditorViewport);
   window.addEventListener('resize',scheduleYearEditorViewport);
+  // The visual viewport may recover later than the dialog close event on iOS PWA.
+  // The main calendar stays hidden. Only the annual stage is resized, after editing.
+  let yearStageFrame=0,yearViewportRecovery=false,yearEditorClosing=false;
+  function syncYearStageViewport(){
+    const root=document.documentElement;
+    if(!root.classList.contains('year-settled')||$('yearEditor').open)return;
+    const vv=window.visualViewport;
+    const h=vv?.height??window.innerHeight;
+    const top=Math.max(0,vv?.offsetTop??0);
+    if(h>0 && (!vv || Math.abs(vv.scale-1)<.02)){
+      root.style.setProperty('--year-stage-height',`${Math.round(h*2)/2}px`);
+      root.style.setProperty('--year-stage-top',`${Math.round(top*2)/2}px`);
+    }
+  }
+  function scheduleYearStageViewport(){
+    if(!$('yearEditor').open && !yearStageFrame && document.documentElement.classList.contains('year-settled')){
+      yearStageFrame=requestAnimationFrame(()=>{yearStageFrame=0;if(!yearViewportRecovery)syncYearStageViewport();});
+    }
+  }
+  window.visualViewport?.addEventListener('resize',scheduleYearStageViewport);
+  window.visualViewport?.addEventListener('scroll',scheduleYearStageViewport);
+  window.addEventListener('resize',scheduleYearStageViewport);
+  function resetYearDocumentScroll(){
+    window.scrollTo(0,0);
+    if(document.scrollingElement)document.scrollingElement.scrollTop=0;
+    document.body.scrollTop=0;
+  }
   function restoreYearViewport(){
     const token=++yearRestoreToken;
     const start=performance.now();
+    yearViewportRecovery=true;
     function tick(){
-      if(token!==yearRestoreToken||$('yearEditor').open)return;
-      window.scrollTo(0,0);
-      if(performance.now()-start<900)requestAnimationFrame(tick);
+      if(token!==yearRestoreToken||$('yearEditor').open){return;}
+      resetYearDocumentScroll();
+      const elapsed=performance.now()-start;
+      const vv=window.visualViewport;
+      const expected=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stable-screen-height'))||window.innerHeight;
+      // Avoid moving the footer during the keyboard's exit animation, but fit the real
+      // viewport if Safari retains a shorter viewport after dismissal.
+      if(elapsed>=300 && ((vv?.height??window.innerHeight)>=expected-2 || elapsed>=750))syncYearStageViewport();
+      if(elapsed<1500)requestAnimationFrame(tick);
+      else {yearViewportRecovery=false;syncYearStageViewport();void document.documentElement.offsetHeight;}
     }
-    tick();
+    requestAnimationFrame(tick);
   }
   function closeYearEditor(){
     const dlg=$('yearEditor');
+    if(!dlg.open||yearEditorClosing)return;
+    yearEditorClosing=true;
     if(dlg.contains(document.activeElement))document.activeElement.blur();
-    dlg.close();restoreYearViewport();
+    // Let the native keyboard begin dismissing before removing its top-layer dialog.
+    // No delay is needed when the keyboard is already down.
+    const vv=window.visualViewport;
+    const expected=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stable-screen-height'))||window.innerHeight;
+    const keyboardLikely=(vv?.height??window.innerHeight)<expected-100;
+    const finish=()=>{
+      yearEditorClosing=false;
+      if(dlg.open)dlg.close();
+      restoreYearViewport();
+    };
+    if(keyboardLikely)setTimeout(finish,180);else finish();
   }
   $('yearEditor').addEventListener('cancel',e=>{e.preventDefault();closeYearEditor();});
   $('yearEditor').addEventListener('close',()=>{
     $('yearEditor').style.removeProperty('--year-editor-top');
     $('yearEditor').style.removeProperty('--year-editor-limit');
   });
-  function openYearEditor(fromDetail=false){yearEditorFromDetail=fromDetail;yearDetailScroll=$('yearDetailBody').scrollTop;$('yearEditYear').value=yearView;$('yearEditYear').readOnly=fromDetail;$('yearRaw').value=currentYearData()?.raw||(yearView===2027?yearDraft:'');$('yearError').textContent='';$('yearFile').value='';yearRestoreToken++;$('yearEditor').showModal();updateYearEditorViewport();$('yearEditor').querySelector('.modal-head').focus({preventScroll:true});}
+  function openYearEditor(fromDetail=false){yearEditorFromDetail=fromDetail;yearDetailScroll=$('yearDetailBody').scrollTop;$('yearEditYear').value=yearView;$('yearEditYear').readOnly=fromDetail;$('yearRaw').value=currentYearData()?.raw||(yearView===2027?yearDraft:'');$('yearError').textContent='';$('yearFile').value='';yearRestoreToken++;yearViewportRecovery=false;yearEditorClosing=false;$('yearEditor').showModal();updateYearEditorViewport();$('yearEditor').querySelector('.modal-head').focus({preventScroll:true});}
   $('yearEditYear').addEventListener('change',()=>{const y=Number($('yearEditYear').value);$('yearRaw').value=yearRecords[String(y)]?.raw||(y===2027?yearDraft:'');});
   $('yearFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{$('yearRaw').value=await f.text();$('yearError').textContent='原文を読み込んだよ。「この内容で保存」で登録。';}catch{$('yearError').textContent='ファイルを読み込めなかったよ。';}});
   $('yearSave').onclick=()=>{try{const y=Number($('yearEditYear').value);if(!Number.isInteger(y)||y<1900||y>9999)throw Error('対象年を確認してね。');const raw=$('yearRaw').value;parseYearRaw(raw);const old=yearRecords;yearRecords={...yearRecords,[y]:{raw}};try{saveYears();}catch(e){yearRecords=old;throw Error('保存できなかったよ。端末の空き容量や設定を確認してね。');}yearView=y;renderYear();closeYearEditor();if(yearEditorFromDetail&&$('yearDetail').open){makeYearDetail();scrollYearFocus(yearDetailFocus);$('yearDetailBody').scrollTop=yearDetailScroll;}}catch(e){$('yearError').textContent=e.message;}};
@@ -3534,11 +3588,11 @@ html.year-compact #yearBack{min-height:39px;}
       yearPullGlow.style.opacity='0';
     }
     // Keep the preview behind the annual PAN until the final atmosphere is opaque.
-    setTimeout(()=>{yearLayer.classList.remove('is-pulling');yearTransitioning=false;yearPull=0;yearPullDistance=0;yearPullGlow.style.transition='none';yearPullGlow.style.opacity='0';if(commit){appSwipeRegion.classList.add('year-offstage');appSwipeRegion.style.transition='none';appSwipeRegion.style.transform='';window.scrollTo(0,0);}else{appSwipeRegion.style.transform='';appSwipeRegion.style.transition='';yearHint.style.transition='';}},yearMotion+30);
+    setTimeout(()=>{yearLayer.classList.remove('is-pulling');yearTransitioning=false;yearPull=0;yearPullDistance=0;yearPullGlow.style.transition='none';yearPullGlow.style.opacity='0';if(commit){appSwipeRegion.classList.add('year-offstage');appSwipeRegion.style.transition='none';appSwipeRegion.style.transform='';window.scrollTo(0,0);document.documentElement.classList.add('year-settled');syncYearStageViewport();}else{appSwipeRegion.style.transform='';appSwipeRegion.style.transition='';yearHint.style.transition='';}},yearMotion+30);
   }
   function prepareYearPull(){yearView=state.viewYear;renderYear();}
   function returnFromYear(){
-    if(!yearActive||yearTransitioning)return;yearTransitioning=true;
+    if(!yearActive||yearTransitioning)return;yearTransitioning=true;yearRestoreToken++;yearViewportRecovery=false;document.documentElement.classList.add('year-leaving');
     // Stage the monthly layer below the stable canvas before starting the return animation.
     appSwipeRegion.style.transition='none';
     appSwipeRegion.style.transform='translate3d(0,var(--stable-screen-height,100vh),0)';
@@ -3551,7 +3605,7 @@ html.year-compact #yearBack{min-height:39px;}
     yearHint.style.transition='none';setYearHint(1,0,0);
     requestAnimationFrame(()=>{yearHint.style.transition=`opacity ${yearMotion?220:0}ms ease-in`;setYearHint();});
     yearLayer.inert=true;yearLayer.setAttribute('aria-hidden','true');
-    setTimeout(()=>{yearActive=false;yearTransitioning=false;document.documentElement.classList.remove('year-onstage');yearLayer.classList.remove('is-active','is-returning');appSwipeRegion.inert=false;appSwipeRegion.style.transform='';appSwipeRegion.style.transition='';yearHint.style.transition='';},yearMotion+30);
+    setTimeout(()=>{yearActive=false;yearTransitioning=false;document.documentElement.classList.remove('year-onstage','year-settled','year-leaving');document.documentElement.style.removeProperty('--year-stage-height');document.documentElement.style.removeProperty('--year-stage-top');yearLayer.classList.remove('is-active','is-returning');appSwipeRegion.inert=false;appSwipeRegion.style.transform='';appSwipeRegion.style.transition='';yearHint.style.transition='';},yearMotion+30);
   }
   $('yearBack').onclick=returnFromYear;
 
