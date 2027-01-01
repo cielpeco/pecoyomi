@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="pecoyomi" />
   <title>pecoyomi</title>
-  <!-- pecoyomi v1.40 -->
+  <!-- pecoyomi v1.42 -->
   <style>
     :root{
       --bg:#FFFAFC;
@@ -974,8 +974,8 @@
     }
     dialog::backdrop{background:rgba(0,0,0,.32)}
 
-    /* 月テーマ全文：枠を持たない、ぼかし主体のガラス表現 */
-    #readingDialog{
+    /* 月・年間テーマ詳細：共通レイアウト：枠を持たない、ぼかし主体のガラス表現 */
+    :is(#readingDialog,#yearDetail){
       width:100vw;
       height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
       max-width:none;
@@ -993,22 +993,22 @@
       color:var(--ink);
       overflow:hidden;
     }
-    #readingDialog:focus,
-    #readingDialog:focus-visible{
+    :is(#readingDialog,#yearDetail):focus,
+    :is(#readingDialog,#yearDetail):focus-visible{
       outline:none;
       box-shadow:none;
     }
-    #readingDialog::backdrop{
+    :is(#readingDialog,#yearDetail)::backdrop{
       background:rgba(247,244,239,.18);
       -webkit-backdrop-filter:blur(16px) saturate(112%);
       backdrop-filter:blur(16px) saturate(112%);
       opacity:0;
       transition:opacity 120ms ease-out;
     }
-    #readingDialog.is-visible::backdrop{
+    :is(#readingDialog,#yearDetail).is-visible::backdrop{
       opacity:1;
     }
-    #readingDialog .modal{
+    :is(#readingDialog,#yearDetail) .modal{
       background:transparent;
       width:100%;
       max-width:520px;
@@ -1019,10 +1019,10 @@
       transition:opacity 120ms ease-out;
       will-change:opacity;
     }
-    #readingDialog.is-visible .modal{
+    :is(#readingDialog,#yearDetail).is-visible .modal{
       opacity:1;
     }
-    #readingDialog .modal-head{
+    :is(#readingDialog,#yearDetail) .modal-head{
       position:relative;
       top:auto;
       background:transparent;
@@ -1037,29 +1037,29 @@
       cursor:pointer;
       -webkit-tap-highlight-color:transparent;
     }
-    #readingDialog .modal-head:focus,
-    #readingDialog .modal-head:focus-visible{
+    :is(#readingDialog,#yearDetail) .modal-head:focus,
+    :is(#readingDialog,#yearDetail) .modal-head:focus-visible{
       outline:none;
       box-shadow:none;
     }
-    #readingDialog .reading-head-copy{
+    :is(#readingDialog,#yearDetail) .reading-head-copy{
       min-width:0;
       width:100%;
       text-align:center;
     }
-    #readingDialog .reading-eyebrow{
+    :is(#readingDialog,#yearDetail) .reading-eyebrow{
       font-size:11px;
       color:var(--sub);
       margin-bottom:3px;
     }
-    #readingDialog .reading-title{
+    :is(#readingDialog,#yearDetail) .reading-title{
       font-size:16px;
       font-weight:700;
       white-space:nowrap;
       overflow:hidden;
       text-overflow:ellipsis;
     }
-    #readingDialog .modal-body{
+    :is(#readingDialog,#yearDetail) .modal-body{
       padding:8px 14px 24px;
       overflow:auto;
       flex:1 1 auto;
@@ -1939,17 +1939,9 @@ button.year-row:active{background:#ffffff9c;}
 #yearBack svg{display:block;width:12px;height:7px;flex:none;margin:0;}
 #yearEmpty{margin:auto 0;text-align:center;}
 #yearAdd{display:block;width:100%;font-size:13px;min-height:42px;}
-#yearDetail{width:100vw;height:var(--app-shell-height,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)));max-width:none;max-height:none;margin:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);padding:14px 14px 12px;background:transparent;box-shadow:none;border:0;border-radius:0;overflow:hidden;outline:none;}
-#yearDetail::backdrop{background:rgba(247,244,250,.22);backdrop-filter:blur(16px) saturate(112%);-webkit-backdrop-filter:blur(16px) saturate(112%);opacity:0;transition:opacity 120ms ease;}
-#yearDetail.is-visible::backdrop{opacity:1;}
-#yearDetail .year-detail-shell{max-width:520px;height:100%;margin:auto;display:flex;flex-direction:column;opacity:0;transition:opacity 120ms ease;}
-#yearDetail.is-visible .year-detail-shell{opacity:1;}
-.year-detail-head{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;padding:0 44px 8px;}
-.year-detail-head .year-label{color:#776687;}
-.year-detail-heading{display:flex;align-items:center;gap:0;font-size:25px;font-weight:800;color:#65546f;}
-.year-detail-heading .year-edit-dot{margin-left:0;}
-#yearDetailClose{position:absolute;right:0;top:6px;width:44px;height:44px;font-size:26px;color:#72637c;}
-#yearDetailBody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 14px 24px;scrollbar-width:none;mask-image:linear-gradient(transparent,#000 8px,#000 calc(100% - 10px),transparent);-webkit-mask-image:linear-gradient(transparent,#000 8px,#000 calc(100% - 10px),transparent);}
+/* v1.42 — 年間詳細は月テーマと共通のヘッダー、本文領域、フェードを使用。 */
+#yearDetail .modal-head{flex:none;width:100%;}
+#yearDetailBody{overscroll-behavior:contain;scrollbar-width:none;}
 .year-detail-section{margin:0 0 56px;scroll-margin-top:0;}
 .year-detail-section h2{font-size:25px;margin:0 0 8px;line-height:1.25;color:var(--ink);letter-spacing:.04em;}
 .year-detail-kicker{font-size:11px;letter-spacing:.1em;color:var(--sub);font-weight:600;}
@@ -2074,7 +2066,15 @@ html.year-compact #yearBack{min-height:39px;}
     </div>
   </section>
   <dialog id="yearDetail" aria-label="年間リーディング詳細">
-    <div class="year-detail-shell"><header class="year-detail-head"><div class="year-label">YEAR READING</div><div class="year-detail-heading"><span id="yearDetailNumber"></span><button class="year-edit-dot" id="yearDetailEdit" aria-label="年間リーディングを編集"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 20 1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></span></button></div><button id="yearDetailClose" aria-label="目次へ戻る">×</button></header><div id="yearDetailBody"></div></div>
+    <div class="modal">
+      <button type="button" class="modal-head" id="yearDetailClose" aria-label="年間リーディング詳細を閉じる" autofocus>
+        <div class="reading-head-copy">
+          <div class="reading-eyebrow">YEAR READING</div>
+          <div class="reading-title" id="yearDetailNumber">2027</div>
+        </div>
+      </button>
+      <div class="modal-body" id="yearDetailBody"></div>
+    </div>
   </dialog>
   <dialog id="yearEditor" aria-label="年間リーディングを追加 / 編集">
     <div class="modal">
@@ -3485,7 +3485,6 @@ html.year-compact #yearBack{min-height:39px;}
   function loadYears(){try{const v=JSON.parse(localStorage.getItem(YEAR_STORAGE_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
   let yearRecords=loadYears();
   let yearView=state.viewYear, yearActive=false, yearTransitioning=false, yearPull=0, yearPullDistance=0;
-  let yearDetailFocus=null, yearDetailScroll=0, yearEditorFromDetail=false;
   const yearLayer=$('yearScreen');
   const yearMotion=matchMedia('(prefers-reduced-motion: reduce)').matches?0:340;
   function saveYears(){localStorage.setItem(YEAR_STORAGE_KEY,JSON.stringify(yearRecords));}
@@ -3534,7 +3533,7 @@ html.year-compact #yearBack{min-height:39px;}
     const pad=yearEl('div');pad.id='yearDetailPad';pad.setAttribute('aria-hidden','true');body.append(pad);
   }
   function scrollYearFocus(key){const b=$('yearDetailBody'),pad=$('yearDetailPad');if(pad)pad.style.height=`${Math.max(0,b.clientHeight-80)}px`;const section=[...b.querySelectorAll('[data-focus]')].find(x=>x.dataset.focus===key);if(section)b.scrollTop=b.scrollTop+section.getBoundingClientRect().top-b.getBoundingClientRect().top-10;else b.scrollTop=0;}
-  function openYearDetail(key){yearDetailFocus=key;makeYearDetail();const dlg=$('yearDetail');fadeInDialog(dlg);scrollYearFocus(key);requestAnimationFrame(()=>{scrollYearFocus(key);requestAnimationFrame(()=>scrollYearFocus(key));});}
+  function openYearDetail(key){makeYearDetail();const dlg=$('yearDetail');fadeInDialog(dlg);scrollYearFocus(key);requestAnimationFrame(()=>{scrollYearFocus(key);requestAnimationFrame(()=>scrollYearFocus(key));});}
   function closeYearDetail(){fadeOutDialog($('yearDetail'));}
   let yearEditorClosing=false;
   // 月間編集と同じく、閉じた後にスクロール位置だけを復元する。
@@ -3551,13 +3550,10 @@ html.year-compact #yearBack{min-height:39px;}
     });
   }
   $('yearEditor').addEventListener('cancel',e=>{e.preventDefault();closeYearEditor();});
-  function openYearEditor(fromDetail=false){
+  function openYearEditor(){
     const dlg=$('yearEditor');if(dlg.open||yearEditorClosing)return;
     beginEditorViewport();
-    yearEditorFromDetail=fromDetail;
-    yearDetailScroll=$('yearDetailBody').scrollTop;
     $('yearEditYear').value=yearView;
-    $('yearEditYear').readOnly=fromDetail;
     $('yearRaw').value=currentYearData()?.raw||(yearView===2027?yearDraft:'');
     $('yearError').textContent='';$('yearFile').value='';
     renderYearDelete(yearView);
@@ -3567,8 +3563,9 @@ html.year-compact #yearBack{min-height:39px;}
   }
   $('yearEditYear').addEventListener('change',()=>{const y=Number($('yearEditYear').value);$('yearRaw').value=yearRecords[String(y)]?.raw||(y===2027?yearDraft:'');renderYearDelete(y);});
   $('yearFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{$('yearRaw').value=await f.text();$('yearError').textContent='原文を読み込んだよ。「この内容で保存」で登録。';}catch{$('yearError').textContent='ファイルを読み込めなかったよ。';}});
-  $('yearSave').onclick=()=>{try{const y=Number($('yearEditYear').value);if(!Number.isInteger(y)||y<1900||y>9999)throw Error('対象年を確認してね。');const raw=$('yearRaw').value;parseYearRaw(raw);const old=yearRecords;yearRecords={...yearRecords,[y]:{raw}};try{saveYears();}catch(e){yearRecords=old;throw Error('保存できなかったよ。端末の空き容量や設定を確認してね。');}yearView=y;renderYear();closeYearEditor();if(yearEditorFromDetail&&$('yearDetail').open){makeYearDetail();scrollYearFocus(yearDetailFocus);$('yearDetailBody').scrollTop=yearDetailScroll;}}catch(e){$('yearError').textContent=e.message;}};
-  $('yearCancel').onclick=closeYearEditor;$('yearEdit').onclick=()=>openYearEditor();$('yearAdd').onclick=()=>openYearEditor();$('yearDetailEdit').onclick=()=>openYearEditor(true);$('yearDetailClose').onclick=closeYearDetail;
+  $('yearSave').onclick=()=>{try{const y=Number($('yearEditYear').value);if(!Number.isInteger(y)||y<1900||y>9999)throw Error('対象年を確認してね。');const raw=$('yearRaw').value;parseYearRaw(raw);const old=yearRecords;yearRecords={...yearRecords,[y]:{raw}};try{saveYears();}catch(e){yearRecords=old;throw Error('保存できなかったよ。端末の空き容量や設定を確認してね。');}yearView=y;renderYear();closeYearEditor();}catch(e){$('yearError').textContent=e.message;}};
+  $('yearCancel').onclick=closeYearEditor;$('yearEdit').onclick=()=>openYearEditor();$('yearAdd').onclick=()=>openYearEditor();$('yearDetailClose').onclick=closeYearDetail;
+  $('yearDetail').addEventListener('click',e=>{if(e.target===$('yearDetail'))closeYearDetail();});
   $('yearDetail').addEventListener('cancel',e=>{e.preventDefault();closeYearDetail();});
   // Use one vertical axis state, locked only when a pointer began on the calendar.
   const yearAtmosphere=$('yearAtmosphere'), yearHint=$('yearHint'), yearPullGlow=$('yearPullGlow');
