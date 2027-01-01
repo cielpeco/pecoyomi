@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="pecoyomi" />
   <title>pecoyomi</title>
-  <!-- pecoyomi v1.31 -->
+  <!-- pecoyomi v1.32 -->
   <style>
     :root{
       --bg:#FFFAFC;
@@ -1896,12 +1896,70 @@
       visibility:hidden;
     }
 
+/* v1.32 — Year reading prototype. Existing monthly layout remains unchanged. */
+#yearHint{position:absolute;top:-7px;left:50%;transform:translateX(-50%) scale(var(--year-hint-scale,1));transform-origin:center;z-index:5;color:white;text-align:center;line-height:1;white-space:nowrap;pointer-events:none;font-size:9px;font-weight:700;letter-spacing:.12em;text-shadow:0 1px 5px #ad83a34d;}
+#yearHint svg{display:block;margin:0 auto 2px;width:9px;height:5px;}
+/* Axis arbitration applies only to the calendar, not the daily reader. */
+.app .calendar{touch-action:none;}
+#yearScreen{position:fixed;inset:0;z-index:3;transform:translate3d(0,-100%,0);visibility:hidden;pointer-events:none;background:linear-gradient(180deg,#D0C5EE 0%,#E9D4EF 53%,#FFE4F7 100%);overflow:hidden;}
+#yearScreen.is-pulling,#yearScreen.is-active{visibility:visible;}
+#yearScreen.is-active{pointer-events:auto;}
+#yearScreen .year-shell{height:100%;max-width:520px;margin:auto;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;gap:5px;}
+.year-label{text-align:center;font-size:10px;font-weight:700;letter-spacing:.16em;color:#fff;text-shadow:0 1px 4px #8876a226;}
+.year-heading{display:flex;justify-content:center;align-items:flex-end;gap:0;color:white;line-height:.90;flex:0 0 auto;}
+#yearNumber{font-size:clamp(58px,12.5vh,112px);font-weight:800;letter-spacing:-.055em;font-variant-numeric:tabular-nums;padding-bottom:4px;}
+.year-edit-dot{width:44px;height:44px;display:grid;place-items:center;flex:none;margin-left:-5px;padding:0;}
+.year-edit-dot span{width:22px;height:22px;display:grid;place-items:center;background:#ffffffa8;border-radius:50%;box-shadow:0 2px 7px #987ca51a;color:#a08ab7;}
+.year-edit-dot svg{width:12px;height:12px;}
+#yearContents{min-height:0;flex:1;display:flex;flex-direction:column;gap:5px;overflow:auto;overscroll-behavior:contain;}
+#yearTable{display:flex;flex-direction:column;gap:3px;flex:1 0 auto;min-height:0;}
+.year-row{display:grid;grid-template-columns:32px repeat(3,minmax(0,1fr));gap:4px;align-items:center;text-align:center;width:100%;padding:0;flex:1;min-height:22px;border-radius:8px;background:#ffffff25;}
+button.year-row:active{background:#ffffff9c;}
+.year-row.year-cols{flex:0 0 18px;background:none;min-height:18px;font-size:10px;color:var(--sub);}
+.year-row .year-month{font-size:13px;font-weight:700;color:#75617e;}
+.year-row .year-card{font-size:clamp(10px,3.2vw,14px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#yearSections{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:none;}
+#yearSections button{background:#ffffff40;border:1px solid #ffffff55;border-radius:10px;min-height:29px;padding:4px;font-size:12px;color:#63546e;}
+#yearSections button:last-child:nth-child(odd){grid-column:1/-1;}
+#yearBack{flex:none;min-height:43px;line-height:1.2;border-radius:999px;background:linear-gradient(#ffffff66,#ffffff22);border:1px solid #ffffff88;color:#76647e;box-shadow:0 3px 10px #a682ad15;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;letter-spacing:.08em;font-weight:700;margin:4px auto 0;width:65%;}
+#yearBack svg{width:12px;height:7px;margin-top:3px;}
+#yearEmpty{margin:auto 0;text-align:center;}
+#yearDetail{width:100vw;height:var(--app-shell-height,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)));max-width:none;max-height:none;margin:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);padding:14px 14px 12px;background:transparent;box-shadow:none;border:0;border-radius:0;overflow:hidden;outline:none;}
+#yearDetail::backdrop{background:rgba(247,244,250,.22);backdrop-filter:blur(16px) saturate(112%);-webkit-backdrop-filter:blur(16px) saturate(112%);opacity:0;transition:opacity 120ms ease;}
+#yearDetail.is-visible::backdrop{opacity:1;}
+#yearDetail .year-detail-shell{max-width:520px;height:100%;margin:auto;display:flex;flex-direction:column;opacity:0;transition:opacity 120ms ease;}
+#yearDetail.is-visible .year-detail-shell{opacity:1;}
+.year-detail-head{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;padding:0 44px 8px;}
+.year-detail-head .year-label{color:#776687;}
+.year-detail-heading{display:flex;align-items:center;gap:0;font-size:25px;font-weight:800;color:#65546f;}
+.year-detail-heading .year-edit-dot{margin-left:0;}
+#yearDetailClose{position:absolute;right:0;top:6px;width:44px;height:44px;font-size:26px;color:#72637c;}
+#yearDetailBody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 14px 24px;scrollbar-width:none;mask-image:linear-gradient(transparent,#000 8px,#000 calc(100% - 10px),transparent);-webkit-mask-image:linear-gradient(transparent,#000 8px,#000 calc(100% - 10px),transparent);}
+.year-detail-section{margin:0 0 56px;scroll-margin-top:0;}
+.year-detail-section h2{font-size:25px;margin:0 0 8px;line-height:1.25;color:var(--ink);letter-spacing:.04em;}
+.year-detail-kicker{font-size:11px;letter-spacing:.1em;color:var(--sub);font-weight:600;}
+.year-detail-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center;margin:14px 0;}
+.year-detail-cards span{display:block;font-size:11px;color:var(--sub);margin-bottom:4px;}
+.year-detail-cards strong{font-size:15px;overflow-wrap:anywhere;}
+.year-detail-section h3{font-size:16px;line-height:1.6;margin:14px 0 10px;}
+.year-detail-section .prose{white-space:pre-wrap;text-align:left;font-size:15px;line-height:1.85;border-top:1px solid #b8b8bc;padding-top:12px;}
+#yearDetailBody{padding-bottom:24px;}
+#yearEditor{width:min(94vw,520px);background:#fcf5ff;max-height:84dvh;}
+#yearEditor textarea{font-size:14px;min-height:42dvh;}
+#yearEditor .year-editor-help{font-size:12px;color:var(--sub);white-space:pre-line;margin:0 0 10px;}
+#yearEditor .year-editor-year{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+#yearEditor input[type=number]{width:110px;border:1px solid #d7c6df;border-radius:8px;padding:8px;background:#fff;}
+#yearEditor .year-error{font-size:13px;color:#a24c4c;white-space:pre-wrap;}
+@media(max-height:720px){#yearNumber{font-size:66px;}#yearScreen .year-shell{gap:3px;}#yearSections button{min-height:26px;font-size:11px;}#yearTable{gap:2px;}#yearBack{min-height:39px;}}
+@media(prefers-reduced-motion:reduce){#yearScreen,#yearHint,#yearDetail *{animation:none!important;transition:none!important;}}
+
 </style>
 </head>
 <body>
   <div id="bootSplash" aria-label="起動中"></div>
 
   <main class="app">
+    <div id="yearHint" aria-hidden="true"><svg viewBox="0 0 9 5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M1 4 L4.5 1 L8 4"/></svg>YEAR READING</div>
     <div class="month-number-bg" id="monthNumberBg">11</div>
     <section class="swipe-region" id="monthSwipeRegion" aria-label="月切り替え領域">
       <div class="theme-rail">
@@ -1955,6 +2013,21 @@
       <button class="hidden" id="backupBtn" aria-hidden="true" tabindex="-1">バックアップ</button>
     </div>
   </main>
+
+  <section id="yearScreen" aria-label="年間リーディング" aria-hidden="true" inert>
+    <div class="year-shell">
+      <div class="year-label">YEAR READING</div>
+      <div class="year-heading"><span id="yearNumber">2027</span><button class="year-edit-dot" id="yearEdit" aria-label="年間リーディングを追加 / 編集"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 20 1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></span></button></div>
+      <div id="yearContents"><div id="yearTable"></div><div id="yearSections"></div><div id="yearEmpty" class="hidden"><p>この年の年間リーディングは未登録だよ。</p><button class="action secondary" id="yearAdd">年間リーディングを追加</button></div></div>
+      <button id="yearBack">MONTHLY READING<svg viewBox="0 0 12 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m1 1 5 5 5-5"/></svg></button>
+    </div>
+  </section>
+  <dialog id="yearDetail" aria-label="年間リーディング詳細">
+    <div class="year-detail-shell"><header class="year-detail-head"><div class="year-label">YEAR READING</div><div class="year-detail-heading"><span id="yearDetailNumber"></span><button class="year-edit-dot" id="yearDetailEdit" aria-label="年間リーディングを編集"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 20 1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></span></button></div><button id="yearDetailClose" aria-label="目次へ戻る">×</button></header><div id="yearDetailBody"></div></div>
+  </dialog>
+  <dialog id="yearEditor" aria-label="年間リーディングを追加 / 編集"><div class="modal"><div class="modal-head"><h2>年間リーディングを追加 / 編集</h2></div><div class="modal-body"><label class="year-editor-year">対象年 <input id="yearEditYear" type="number" min="1900" max="9999" inputmode="numeric"></label><p class="year-editor-help">【1月】カード名｜カード名｜カード名
+次の行に見出し、その下に本文。
+12月まで同じ形式で入力。追加分析は【3か月ごとの流れ】などの見出しで区切ってね。</p><label class="action secondary" style="display:grid;place-items:center;margin-bottom:10px;cursor:pointer">原文ファイルを読み込む<input type="file" id="yearFile" accept="text/plain,.txt" hidden></label><textarea id="yearRaw" aria-label="年間リーディング原文"></textarea><p class="year-error" id="yearError" role="alert"></p><div class="actions"><button class="action" id="yearSave">この内容で保存</button></div><div class="actions"><button class="action secondary" id="yearCancel">編集中止</button></div></div></div></dialog>
 
   <dialog id="readingDialog">
     <div class="modal">
@@ -2016,7 +2089,7 @@
         <h2>バックアップ</h2>
       </div>
       <div class="modal-body">
-        <p class="prose">登録済みのマンスリーを1つのJSONファイルに書き出せるよ。復元するときは、そのJSONファイルを選択。</p>
+        <p class="prose">登録済みのマンスリーと年間リーディングを1つのJSONファイルに書き出せるよ。復元するときは、そのJSONファイルを選択。</p>
         <div class="actions">
           <button class="action" id="exportBtn">書き出す</button>
           <label class="action secondary" style="display:grid;place-items:center;cursor:pointer">
@@ -2950,7 +3023,7 @@
   });
 
   function exportBackup(){
-    const payload={app:'pecoyomi',version:1,exportedAt:new Date().toISOString(),months:state.months};
+    const payload={app:'pecoyomi',version:2,exportedAt:new Date().toISOString(),months:state.months,years:yearRecords};
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
     const a=document.createElement('a');
     a.href=URL.createObjectURL(blob);
@@ -2966,6 +3039,7 @@
       const obj=JSON.parse(await file.text());
       if(obj.app!=='pecoyomi' || !obj.months) throw new Error('pecoyomiのバックアップではないみたい。');
       if(!confirm('現在の登録データを、選んだバックアップで置き換える？')) return;
+      if(obj.years!==undefined){if(!obj.years||typeof obj.years!=='object'||Array.isArray(obj.years))throw Error('年間データの形式を確認してね。');for(const [y,v] of Object.entries(obj.years)){if(!/^\d{4}$/.test(y)||typeof v?.raw!=='string')throw Error('年間データの形式を確認してね。');parseYearRaw(v.raw);}const oldYears=yearRecords;yearRecords=obj.years;try{saveYears();}catch(e){yearRecords=oldYears;throw e;}}
       state.months=obj.months;saveMonths();render();
       closeBackup();
       window.setTimeout(()=>showToast('復元完了しました'),170);
@@ -3291,9 +3365,93 @@
 
   const appSwipeRegion = document.querySelector('.app');
   let suppressNextMainClick = false;
+  let swipeVertical=false, swipeCalendarStart=false, swipePointerId=null;
+  // Annual reading storage is separate from monthly data, but included in backups.
+  const YEAR_STORAGE_KEY='pecoyomi.years.v1';
+  const yearSectionNames=['3か月ごとの流れ','テーマ・影響・結果','月をまたぐつながり','一年の始まりと終わり','年間まとめ'];
+  const yearSectionEnglish=['QUARTERLY','VERTICAL','CONNECTION','YEARLY STORY','SUMMARY'];
+  const yearMonthEnglish=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+  function loadYears(){try{const v=JSON.parse(localStorage.getItem(YEAR_STORAGE_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
+  let yearRecords=loadYears();
+  let yearView=state.viewYear, yearActive=false, yearTransitioning=false, yearPull=0, yearPullDistance=0;
+  let yearDetailFocus=null, yearDetailScroll=0, yearEditorFromDetail=false;
+  const yearLayer=$('yearScreen');
+  const yearMotion=matchMedia('(prefers-reduced-motion: reduce)').matches?0:340;
+  function saveYears(){localStorage.setItem(YEAR_STORAGE_KEY,JSON.stringify(yearRecords));}
+  function parseYearRaw(raw){
+    const lines=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n');
+    const sections=[];let block=null;
+    for(const line of lines){
+      const m=line.match(/^\s*【([^】]+)】\s*(.*)$/);
+      if(m){block={key:m[1].trim(),tail:m[2].trim(),lines:[]};sections.push(block);}
+      else if(block)block.lines.push(line);
+      else if(line.trim())throw Error('原文は【1月】のような項目見出しから始めてね。');
+    }
+    const months={},extras={};
+    for(const section of sections){
+      const month=section.key.match(/^(\d{1,2})月$/);
+      const body=section.lines.join('\n').trim();
+      if(month){const n=Number(month[1]);const cards=section.tail.split(/[｜|]/).map(x=>x.trim());if(n<1||n>12||cards.length!==3||cards.some(x=>!x))throw Error(`${section.key}のカードは3枚を「｜」で区切ってね。`);if(months[n])throw Error(`${n}月が重複しているよ。`);const [title,...rest]=body.split('\n');months[n]={cards,title:title||'',body:rest.join('\n').trim()};}
+      else{if(extras[section.key])throw Error(`【${section.key}】が重複しているよ。`);extras[section.key]=[section.tail,body].filter(Boolean).join('\n');}
+    }
+    if(Object.keys(months).length!==12)throw Error('1月から12月までのカードを登録してね。');
+    return {months,extras,raw};
+  }
+  const yearDraft="【1月】庭園｜騎士｜本\n人との接点から、新しい知識へ\n\n【2月】雲｜コウノトリ｜家\n変化を通して、安心できる基盤を探す\n\n【3月】熊｜船｜鎌\n持っている力を、新しい方向へ向ける\n\n【4月】十字架｜ベッド｜手紙\n責任を感じても、自分のペースを守る\n\n【5月】淑女｜狐｜マーケット\n自分の判断力を、価値の循環につなげる\n\n【6月】犬｜月｜花束\n信頼と気持ちのやり取りが、喜びにつながる\n\n【7月】百合｜棺｜蛇\n変化や複雑さに、成熟した自分で向き合う\n\n【8月】鳥｜星｜ハート\n言葉を交わす中で、自分の好きに気づく\n\n【9月】樹木｜子ども｜ネズミ\n成長を楽しみながら、小さな消耗に気づく\n\n【10月】太陽｜塔｜魚\n活力を、豊かさや広がりへつなげる\n\n【11月】鞭｜鍵｜香炉\n繰り返しの中から突破口を見つけ、心を整える\n\n【12月】山｜紳士｜スピリット\n自分の意思と内なる感覚で、次の課題に向き合う\n\n【3か月ごとの流れ】\n\n【テーマ・影響・結果】\n\n【月をまたぐつながり】\n\n【一年の始まりと終わり】\n\n【年間まとめ】\n";
+  function currentYearData(){const v=yearRecords[String(yearView)];if(v&&typeof v.raw==='string'){try{return parseYearRaw(v.raw);}catch{}}return null;}
+  function yearEl(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+  function renderYear(){
+    $('yearNumber').textContent=yearView;$('yearDetailNumber').textContent=yearView;
+    const table=$('yearTable'),sections=$('yearSections'),data=currentYearData();
+    table.replaceChildren();sections.replaceChildren();$('yearEmpty').classList.toggle('hidden',!!data);table.classList.toggle('hidden',!data);sections.classList.toggle('hidden',!data);
+    if(!data)return;
+    const head=yearEl('div','year-row year-cols');['月','テーマ','影響','結果'].forEach(t=>head.append(yearEl('span','',t)));table.append(head);
+    for(let n=1;n<=12;n++){const b=yearEl('button','year-row');b.type='button';b.setAttribute('aria-label',`${n}月 ${data.months[n].cards.join('・')} 詳細`);b.append(yearEl('span','year-month',`${n}月`));data.months[n].cards.forEach(t=>b.append(yearEl('span','year-card',t)));b.onclick=()=>openYearDetail(`m${n}`);table.append(b);}
+    const keys=[...yearSectionNames.filter(k=>Object.hasOwn(data.extras,k)),...Object.keys(data.extras).filter(k=>!yearSectionNames.includes(k))];
+    for(const k of keys){const b=yearEl('button','',k);b.type='button';b.onclick=()=>openYearDetail(`e:${k}`);sections.append(b);}
+  }
+  function makeYearDetail(){const body=$('yearDetailBody'),data=currentYearData();body.replaceChildren();if(!data)return;
+    for(let n=1;n<=12;n++){
+      const m=data.months[n],section=yearEl('section','year-detail-section');section.dataset.focus=`m${n}`;
+      section.append(yearEl('div','year-detail-kicker',yearMonthEnglish[n-1]),yearEl('h2','',`${n}月`));
+      const cards=yearEl('div','year-detail-cards');m.cards.forEach((name,i)=>{const cell=yearEl('div');cell.append(yearEl('span','',['テーマ','影響','結果'][i]),yearEl('strong','',name));cards.append(cell);});section.append(cards);
+      if(m.title)section.append(yearEl('h3','',m.title));if(m.body)section.append(yearEl('div','prose',m.body));body.append(section);
+    }
+    const keys=[...yearSectionNames.filter(k=>Object.hasOwn(data.extras,k)),...Object.keys(data.extras).filter(k=>!yearSectionNames.includes(k))];
+    for(const k of keys){const section=yearEl('section','year-detail-section');section.dataset.focus=`e:${k}`;section.append(yearEl('div','year-detail-kicker',yearSectionEnglish[yearSectionNames.indexOf(k)]||'READING'),yearEl('h2','',k),yearEl('div','prose',data.extras[k]));body.append(section);}
+    // Space after the final section allows its heading to align at the top, too.
+    const pad=yearEl('div');pad.id='yearDetailPad';pad.setAttribute('aria-hidden','true');body.append(pad);
+  }
+  function scrollYearFocus(key){const b=$('yearDetailBody'),pad=$('yearDetailPad');if(pad)pad.style.height=`${Math.max(0,b.clientHeight-80)}px`;const section=[...b.querySelectorAll('[data-focus]')].find(x=>x.dataset.focus===key);if(section)b.scrollTop=b.scrollTop+section.getBoundingClientRect().top-b.getBoundingClientRect().top-10;else b.scrollTop=0;}
+  function openYearDetail(key){yearDetailFocus=key;makeYearDetail();const dlg=$('yearDetail');fadeInDialog(dlg);scrollYearFocus(key);requestAnimationFrame(()=>{scrollYearFocus(key);requestAnimationFrame(()=>scrollYearFocus(key));});}
+  function closeYearDetail(){fadeOutDialog($('yearDetail'));}
+  function openYearEditor(fromDetail=false){yearEditorFromDetail=fromDetail;yearDetailScroll=$('yearDetailBody').scrollTop;$('yearEditYear').value=yearView;$('yearEditYear').readOnly=fromDetail;$('yearRaw').value=currentYearData()?.raw||(yearView===2027?yearDraft:'');$('yearError').textContent='';$('yearFile').value='';$('yearEditor').showModal();}
+  $('yearEditYear').addEventListener('change',()=>{const y=Number($('yearEditYear').value);$('yearRaw').value=yearRecords[String(y)]?.raw||(y===2027?yearDraft:'');});
+  $('yearFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{$('yearRaw').value=await f.text();$('yearError').textContent='原文を読み込んだよ。「この内容で保存」で登録。';}catch{$('yearError').textContent='ファイルを読み込めなかったよ。';}});
+  $('yearSave').onclick=()=>{try{const y=Number($('yearEditYear').value);if(!Number.isInteger(y)||y<1900||y>9999)throw Error('対象年を確認してね。');const raw=$('yearRaw').value;parseYearRaw(raw);const old=yearRecords;yearRecords={...yearRecords,[y]:{raw}};try{saveYears();}catch(e){yearRecords=old;throw Error('保存できなかったよ。端末の空き容量や設定を確認してね。');}yearView=y;renderYear();$('yearEditor').close();if(yearEditorFromDetail&&$('yearDetail').open){makeYearDetail();scrollYearFocus(yearDetailFocus);$('yearDetailBody').scrollTop=yearDetailScroll;}}catch(e){$('yearError').textContent=e.message;}};
+  $('yearCancel').onclick=()=>$('yearEditor').close();$('yearEdit').onclick=()=>openYearEditor();$('yearAdd').onclick=()=>openYearEditor();$('yearDetailEdit').onclick=()=>openYearEditor(true);$('yearDetailClose').onclick=closeYearDetail;
+  $('yearDetail').addEventListener('cancel',e=>{e.preventDefault();closeYearDetail();});
+  // Use one vertical axis state, locked only when a pointer began on the calendar.
+  function setYearPull(d){yearPullDistance=Math.max(0,d);yearPull=Math.min(160,yearPullDistance*.54);yearLayer.classList.add('is-pulling');yearLayer.style.transition='none';yearLayer.style.transform=`translate3d(0,calc(-100% + ${yearPull}px),0)`;appSwipeRegion.style.transition='none';appSwipeRegion.style.transform=`translate3d(0,${yearPull}px,0)`;appSwipeRegion.style.setProperty('--year-hint-scale',String(1+Math.min(1,yearPullDistance/140)*.75));}
+  function releaseYearPull(commit){
+    if(yearTransitioning)return;yearTransitioning=true;
+    const ease=`transform ${yearMotion}ms cubic-bezier(.22,.8,.25,1)`;
+    yearLayer.style.transition=ease;appSwipeRegion.style.transition=ease;
+    if(commit){yearActive=true;yearLayer.classList.add('is-active');yearLayer.style.transform='translate3d(0,0,0)';appSwipeRegion.style.transform='translate3d(0,100dvh,0)';appSwipeRegion.inert=true;yearLayer.inert=false;yearLayer.setAttribute('aria-hidden','false');}
+    else{yearLayer.style.transform='translate3d(0,-100%,0)';appSwipeRegion.style.transform='translate3d(0,0,0)';}
+    appSwipeRegion.style.setProperty('--year-hint-scale','1');
+    setTimeout(()=>{yearLayer.classList.remove('is-pulling');yearTransitioning=false;yearPull=0;yearPullDistance=0;if(!commit){appSwipeRegion.style.transform='';appSwipeRegion.style.transition='';}},yearMotion+30);
+  }
+  function prepareYearPull(){yearView=state.viewYear;renderYear();}
+  function returnFromYear(){if(!yearActive||yearTransitioning)return;yearTransitioning=true;const ease=`transform ${yearMotion}ms cubic-bezier(.22,.8,.25,1)`;yearLayer.style.transition=ease;appSwipeRegion.style.transition=ease;yearLayer.style.transform='translate3d(0,-100%,0)';appSwipeRegion.style.transform='translate3d(0,0,0)';yearLayer.inert=true;yearLayer.setAttribute('aria-hidden','true');setTimeout(()=>{yearActive=false;yearTransitioning=false;yearLayer.classList.remove('is-active');appSwipeRegion.inert=false;appSwipeRegion.style.transform='';appSwipeRegion.style.transition='';},yearMotion+30);}
+  $('yearBack').onclick=returnFromYear;
+
 
   appSwipeRegion.addEventListener('pointerdown',(e)=>{
-    if(swipeAnimating) return;
+    if(swipeAnimating || yearActive || yearTransitioning || !e.isPrimary) return;
+    swipeVertical=false;
+    swipeCalendarStart=!!e.target.closest('.calendar');
+    swipePointerId=e.pointerId;
     swipeStartX = e.clientX;
     swipeStartY = e.clientY;
     swipeDx = 0;
@@ -3303,12 +3461,19 @@
   });
 
   appSwipeRegion.addEventListener('pointermove',(e)=>{
-    if(!swipeActive || swipeAnimating) return;
+    if(!swipeActive || swipeAnimating || e.pointerId!==swipePointerId) return;
     const dx = e.clientX - swipeStartX;
     const dy = e.clientY - swipeStartY;
 
+    if(swipeVertical){setYearPull(dy);return;}
     if(!swipeHorizontal && (Math.abs(dx) > 8 || Math.abs(dy) > 8)){
       if(Math.abs(dx) <= Math.abs(dy)){
+        if(swipeCalendarStart && dy>0 && Math.abs(dy)>Math.abs(dx)*1.15){
+          swipeVertical=true;
+          prepareYearPull();
+          try{appSwipeRegion.setPointerCapture(e.pointerId);}catch{}
+          setYearPull(dy);return;
+        }
         swipeActive = false;
         monthSwipeRegion.classList.remove('is-dragging');
         setSwipeTransform(0, true);
@@ -3332,11 +3497,18 @@
     }
   });
 
-  function endSwipe(){
-    if(!swipeActive || swipeAnimating) return;
+  function endSwipe(e){
+    if(!swipeActive || swipeAnimating || (e && e.pointerId!==swipePointerId)) return;
     swipeActive = false;
     monthSwipeRegion.classList.remove('is-dragging');
 
+    if(swipeVertical){
+      swipeVertical=false;
+      suppressNextMainClick=true;
+      setTimeout(()=>{suppressNextMainClick=false;},400);
+      releaseYearPull(e?.type==='pointerup' && yearPullDistance>=120);
+      return;
+    }
     if(swipeHorizontal && Math.abs(swipeDx) >= 56){
       // 横フリック成立後のボタンclickを1回だけ抑制
       suppressNextMainClick = true;
