@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="pecoyomi" />
   <title>pecoyomi</title>
-  <!-- pecoyomi v1.38 -->
+  <!-- pecoyomi v1.39 -->
   <style>
     :root{
       --bg:#FFFAFC;
@@ -1961,7 +1961,7 @@ button.year-row:active{background:#ffffff9c;}
 /* v1.38 — 年間編集も月間編集と同じ全画面ガラスダイアログ。 */
 #yearEditor{outline:none;}
 #yearEditor .modal-head{flex:none;outline:none;}
-#yearEditor .modal-body{overscroll-behavior:contain;}
+
 #yearEditor textarea{font-size:16px;min-height:42dvh;}
 #yearEditor .year-editor-year{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;color:var(--sub);}
 #yearEditor input[type=number]{width:105px;min-height:36px;border:0;border-radius:10px;padding:6px 10px;background:#ffffff45;font-size:16px;color:var(--ink);box-shadow:inset 0 1px 0 #ffffffa0,0 1px 2px #51416b1a;outline:none;}
@@ -1970,15 +1970,29 @@ button.year-row:active{background:#ffffff9c;}
 #yearEditor .year-error:empty{display:none;}
 /* 年間側も月間と同じ起動時の固定キャンバス。キーボードのvisualViewportを
    年間トップ・背景・詳細の寸法や位置に一切反映させない。 */
-html.year-onstage{overflow:hidden;overscroll-behavior:none;}
+html.year-onstage:not(.year-settled),html.year-leaving{overflow:hidden;overscroll-behavior:none;}
 .app.year-offstage{visibility:hidden!important;transform:none!important;pointer-events:none;}
 #yearScreen,#yearAtmosphere,#yearPullGlow{bottom:auto;height:var(--stable-screen-height,100dvh);}
 #yearScreen .year-shell{padding-top:calc(var(--year-safe-top,env(safe-area-inset-top)) + 25px);padding-bottom:calc(var(--year-safe-bottom,env(safe-area-inset-bottom)) + 12px);}
 html.year-settled:not(.year-leaving),html.year-settled:not(.year-leaving) body{background:#FFE4F7;}
-html.year-settled:not(.year-leaving) body::before{visibility:hidden;}
+/* v1.39: settle to the same document-flow layout as the monthly screen.
+   No fixed/transform annual foreground survives the transition. Reuse the monthly
+   overscanned background canvas rather than an extra fixed compositing layer. */
+html.year-settled:not(.year-leaving) .app.year-offstage{display:none;}
+html.year-settled:not(.year-leaving) #yearScreen{
+  position:relative;inset:auto;transform:none!important;transition:none!important;
+  isolation:isolate;
+}
+html.year-settled:not(.year-leaving) #yearAtmosphere{visibility:hidden;}
+html.year-settled:not(.year-leaving) body::before{
+  visibility:visible;animation:none;transform:none;opacity:1;
+  background:linear-gradient(180deg,#D0C5EE 0px,#D0C5EE 80px,
+    #E9D4EF calc(80px + var(--stable-screen-height,100vh)*.53),
+    #FFE4F7 calc(100% - 80px),#FFE4F7 100%);
+}
 /* キャンバス下端より外が一時的に見えても、同じ終端色で連続させる。
    グラデーション自体は伸縮させず、PANの座標もそのまま維持。 */
-#yearAtmosphere::after{content:"";position:absolute;top:100%;left:0;right:0;height:200px;background:#FFE4F7;pointer-events:none;}
+
 html.year-settled #yearDetail{height:calc(var(--stable-screen-height,100dvh) - var(--year-safe-top,env(safe-area-inset-top)) - var(--year-safe-bottom,env(safe-area-inset-bottom)));margin:var(--year-safe-top,env(safe-area-inset-top)) 0 var(--year-safe-bottom,env(safe-area-inset-bottom));}
 #yearNumber{font-size:min(clamp(58px,calc(var(--stable-screen-height,100vh) * .125),112px),27vw);}
 html.year-compact #yearNumber{font-size:min(66px,27vw);}
@@ -2846,25 +2860,34 @@ html.year-compact #yearBack{min-height:39px;}
   }
 
   // iOSでキーボードを閉じた直後にvisual viewportのoffsetが残る場合の後始末。
+  let editorViewportBaseline=0, viewportRecoveryToken=0;
+  function beginEditorViewport(){
+    viewportRecoveryToken++;
+    editorViewportBaseline=window.visualViewport?.height ?? window.innerHeight;
+  }
   function settleViewportAfterKeyboard(){
     const vv=window.visualViewport;
-    let lastHeight=-1;
-    let stableFrames=0;
+    const expected=editorViewportBaseline;
+    const token=++viewportRecoveryToken;
     const started=performance.now();
-
+    let stableFrames=0,lastSignature='';
     const tick=()=>{
-      window.scrollTo(0,0);
+      if(token!==viewportRecoveryToken)return;
+      if($('editDialog').open||$('yearEditor').open)return;
+      // Do not mistake a stable keyboard-sized viewport for a recovered screen.
       const h=vv?.height ?? window.innerHeight;
-      if(Math.abs(h-lastHeight)<0.5){
-        stableFrames++;
-      }else{
-        stableFrames=0;
+      const ready=!expected || h>=expected-2;
+      const offset=vv?.offsetTop ?? 0;
+      if(ready || performance.now()-started>1200){
+        if(document.scrollingElement?.scrollTop) document.scrollingElement.scrollTop=0;
+        if(window.scrollX||window.scrollY||Math.abs(offset)>1)window.scrollTo(0,0);
       }
-      lastHeight=h;
-
-      if(stableFrames>=5 || performance.now()-started>=900){
+      const signature=[h,offset,vv?.pageTop??0,window.scrollY].map(x=>Math.round(x*2)/2).join('|');
+      stableFrames=ready&&Math.abs(offset)<1&&Math.abs(window.scrollY)<1&&signature===lastSignature?stableFrames+1:0;
+      lastSignature=signature;
+      const elapsed=performance.now()-started;
+      if((elapsed>=450&&stableFrames>=8)||elapsed>=2600){
         window.scrollTo(0,0);
-        // Safariに最終レイアウトを再評価させる。サイズそのものは変更しない。
         void document.documentElement.offsetHeight;
         return;
       }
@@ -2961,6 +2984,7 @@ html.year-compact #yearBack{min-height:39px;}
     state.pending=null;
     renderDelete(data);
     const dlg=$('editDialog');
+    beginEditorViewport();
     document.body.classList.add('edit-open');
     fadeInDialog(dlg);
   }
@@ -3503,6 +3527,7 @@ html.year-compact #yearBack{min-height:39px;}
   $('yearEditor').addEventListener('cancel',e=>{e.preventDefault();closeYearEditor();});
   function openYearEditor(fromDetail=false){
     const dlg=$('yearEditor');if(dlg.open||yearEditorClosing)return;
+    beginEditorViewport();
     yearEditorFromDetail=fromDetail;
     yearDetailScroll=$('yearDetailBody').scrollTop;
     $('yearEditYear').value=yearView;
@@ -3510,7 +3535,6 @@ html.year-compact #yearBack{min-height:39px;}
     $('yearRaw').value=currentYearData()?.raw||(yearView===2027?yearDraft:'');
     $('yearError').textContent='';$('yearFile').value='';
     fadeInDialog(dlg);
-    dlg.querySelector('.modal-head').focus({preventScroll:true});
     dlg.querySelector('.modal-body').scrollTop=0;
     $('yearRaw').scrollTop=0;
   }
@@ -3559,11 +3583,12 @@ html.year-compact #yearBack{min-height:39px;}
   function prepareYearPull(){yearView=state.viewYear;renderYear();}
   function returnFromYear(){
     if(!yearActive||yearTransitioning)return;yearTransitioning=true;document.documentElement.classList.add('year-leaving');
+    yearLayer.style.transition='none';yearLayer.style.transform='translate3d(0,0,0)';
     // Stage the monthly layer below the stable canvas before starting the return animation.
     appSwipeRegion.style.transition='none';
     appSwipeRegion.style.transform='translate3d(0,var(--stable-screen-height,100vh),0)';
     appSwipeRegion.classList.remove('year-offstage');
-    void appSwipeRegion.offsetHeight;
+    void appSwipeRegion.offsetHeight;void yearLayer.offsetHeight;
     const ease=`transform ${yearMotion}ms cubic-bezier(.22,.8,.25,1)`;
     yearLayer.style.transition=ease;appSwipeRegion.style.transition=ease;
     yearLayer.classList.add('is-returning');yearAtmosphere.classList.remove('is-annual');
