@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="pecoyomi" />
   <title>pecoyomi</title>
-  <!-- pecoyomi v1.32 -->
+  <!-- pecoyomi v1.33 -->
   <style>
     :root{
       --bg:#FFFAFC;
@@ -1897,10 +1897,11 @@
     }
 
 /* v1.32 — Year reading prototype. Existing monthly layout remains unchanged. */
-#yearHint{position:absolute;top:-7px;left:50%;transform:translateX(-50%) scale(var(--year-hint-scale,1));transform-origin:center;z-index:5;color:white;text-align:center;line-height:1;white-space:nowrap;pointer-events:none;font-size:9px;font-weight:700;letter-spacing:.12em;text-shadow:0 1px 5px #ad83a34d;}
+#yearHint{position:absolute;top:0;left:50%;transform:translateX(-50%) scale(var(--year-hint-scale,1));transform-origin:center;z-index:5;color:white;text-align:center;line-height:1;white-space:nowrap;pointer-events:none;font-size:9px;font-weight:700;letter-spacing:.12em;text-shadow:0 1px 5px #ad83a388;}
 #yearHint svg{display:block;margin:0 auto 2px;width:9px;height:5px;}
 /* Axis arbitration applies only to the calendar, not the daily reader. */
-.app .calendar{touch-action:none;}
+.app .calendar,.app .calendar *{touch-action:none;}
+.app .calendar{-webkit-user-select:none;user-select:none;overscroll-behavior:none;}
 #yearScreen{position:fixed;inset:0;z-index:3;transform:translate3d(0,-100%,0);visibility:hidden;pointer-events:none;background:linear-gradient(180deg,#D0C5EE 0%,#E9D4EF 53%,#FFE4F7 100%);overflow:hidden;}
 #yearScreen.is-pulling,#yearScreen.is-active{visibility:visible;}
 #yearScreen.is-active{pointer-events:auto;}
@@ -3447,8 +3448,8 @@ button.year-row:active{background:#ffffff9c;}
   $('yearBack').onclick=returnFromYear;
 
 
-  appSwipeRegion.addEventListener('pointerdown',(e)=>{
-    if(swipeAnimating || yearActive || yearTransitioning || !e.isPrimary) return;
+  function beginMainSwipe(e){
+    if(swipeAnimating || yearActive || yearTransitioning || !e.isPrimary) return false;
     swipeVertical=false;
     swipeCalendarStart=!!e.target.closest('.calendar');
     swipePointerId=e.pointerId;
@@ -3458,9 +3459,15 @@ button.year-row:active{background:#ffffff9c;}
     swipeActive = true;
     swipeHorizontal = false;
     monthSwipeRegion.classList.add('is-dragging');
+    return true;
+  }
+  appSwipeRegion.addEventListener('pointerdown',(e)=>{
+    // Calendar touches use the dedicated Touch Events route below; no duplicate pointer gesture.
+    if(e.pointerType==='touch' && e.target.closest('.calendar')) return;
+    beginMainSwipe(e);
   });
 
-  appSwipeRegion.addEventListener('pointermove',(e)=>{
+  function moveMainSwipe(e){
     if(!swipeActive || swipeAnimating || e.pointerId!==swipePointerId) return;
     const dx = e.clientX - swipeStartX;
     const dy = e.clientY - swipeStartY;
@@ -3471,7 +3478,7 @@ button.year-row:active{background:#ffffff9c;}
         if(swipeCalendarStart && dy>0 && Math.abs(dy)>Math.abs(dx)*1.15){
           swipeVertical=true;
           prepareYearPull();
-          try{appSwipeRegion.setPointerCapture(e.pointerId);}catch{}
+          if(e.pointerId!==calendarTouchPointer){try{appSwipeRegion.setPointerCapture(e.pointerId);}catch{}}
           setYearPull(dy);return;
         }
         swipeActive = false;
@@ -3495,7 +3502,8 @@ button.year-row:active{background:#ffffff9c;}
       const resisted = dx * .72;
       setSwipeTransform(resisted, false);
     }
-  });
+  }
+  appSwipeRegion.addEventListener('pointermove',moveMainSwipe);
 
   function endSwipe(e){
     if(!swipeActive || swipeAnimating || (e && e.pointerId!==swipePointerId)) return;
@@ -3509,7 +3517,8 @@ button.year-row:active{background:#ffffff9c;}
       releaseYearPull(e?.type==='pointerup' && yearPullDistance>=120);
       return;
     }
-    if(swipeHorizontal && Math.abs(swipeDx) >= 56){
+    if(!swipeHorizontal) return; // A regular day tap needs no transform or reset timer.
+    if(swipeHorizontal && Math.abs(swipeDx) >= 56 && e?.type==='pointerup'){
       // 横フリック成立後のボタンclickを1回だけ抑制
       suppressNextMainClick = true;
       window.setTimeout(()=>{ suppressNextMainClick = false; }, 260);
@@ -3534,6 +3543,36 @@ button.year-row:active{background:#ffffff9c;}
   appSwipeRegion.addEventListener('pointerup', endSwipe);
   appSwipeRegion.addEventListener('pointercancel', endSwipe);
   appSwipeRegion.addEventListener('lostpointercapture', endSwipe);
+
+  // v1.33 — iOS calendar gestures must not depend on pointer capture of a moving layer.
+  // Keep tracking the original touch at document level, and prevent native pan only here.
+  const calendarTouchPointer='calendar-touch';
+  let calendarTouchId=null, calendarTouchMoved=false;
+  const touchEventForSwipe=(t,type,target)=>({type,target,clientX:t.clientX,clientY:t.clientY,pointerId:calendarTouchPointer,isPrimary:true});
+  const trackedTouch=(list)=>Array.from(list).find(t=>t.identifier===calendarTouchId);
+  document.addEventListener('touchstart',e=>{
+    if(calendarTouchId!==null || e.touches.length!==1 || !e.target.closest?.('.app .calendar')) return;
+    const t=e.changedTouches[0];
+    if(beginMainSwipe(touchEventForSwipe(t,'pointerdown',e.target))){calendarTouchId=t.identifier;calendarTouchMoved=false;}
+  },{capture:true,passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(calendarTouchId===null) return;
+    const t=trackedTouch(e.touches);if(!t)return;
+    if(e.touches.length!==1){endSwipe(touchEventForSwipe(t,'pointercancel',e.target));calendarTouchId=null;return;}
+    // Cancel browser scrolling from the first move, before it can cancel the gesture.
+    if(e.cancelable)e.preventDefault();
+    if(Math.abs(t.clientX-swipeStartX)>8 || Math.abs(t.clientY-swipeStartY)>8)calendarTouchMoved=true;
+    moveMainSwipe(touchEventForSwipe(t,'pointermove',e.target));
+  },{capture:true,passive:false});
+  function endCalendarTouch(e){
+    if(calendarTouchId===null)return;
+    const t=trackedTouch(e.changedTouches);if(!t)return;
+    if(calendarTouchMoved && e.cancelable)e.preventDefault();
+    endSwipe(touchEventForSwipe(t,e.type==='touchend'?'pointerup':'pointercancel',e.target));
+    calendarTouchId=null;calendarTouchMoved=false;
+  }
+  document.addEventListener('touchend',endCalendarTouch,{capture:true,passive:false});
+  document.addEventListener('touchcancel',endCalendarTouch,{capture:true,passive:false});
 
   appSwipeRegion.addEventListener('click',(e)=>{
     if(!suppressNextMainClick) return;
