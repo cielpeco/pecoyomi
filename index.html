@@ -2173,9 +2173,9 @@ html.year-settled:not(.year-leaving) #yearScreen.is-active::before{
 @media(max-width:340px){.monthly-layout .monthly-flow:not(.is-single) .monthly-step{flex:1 1 40%;}.monthly-layout .monthly-group{gap:7px;}.monthly-layout .monthly-frame{padding-inline:7px;}}
 
 
-/* v1.68 — 月間の囲みは種類によらず外R・legend位置を共通化。
-   大きなカード枠は同心円、グループ内の小チップは別サイズのパーツとして維持。 */
-.monthly-layout .monthly-frame{
+/* v1.69 — 月間・年間の見出し付き囲みを同一の形状規格に統一。
+   大きなカード枠は同心円、小チップや囲みのない表は別パーツとして維持。 */
+:is(.monthly-layout .monthly-frame,.year-quarter-result){
   --frame-inner-radius:12px;
   --frame-inset:10px;
   --frame-stroke:1px;
@@ -2183,6 +2183,7 @@ html.year-settled:not(.year-leaving) #yearScreen.is-active::before{
   border-radius:calc(var(--frame-inner-radius) + var(--frame-inset) + var(--frame-stroke));
   padding-inline:var(--frame-inset);
   padding-bottom:var(--frame-inset);
+  padding-top:9px;
 }
 .monthly-layout .monthly-frame:has(.monthly-flow,.monthly-vertical){
   /* fieldsetの上辺はlegendの中央に来るため、半行分を差し引く。 */
@@ -2192,12 +2193,14 @@ html.year-settled:not(.year-leaving) #yearScreen.is-active::before{
 .monthly-layout .monthly-frame .monthly-compare-cell{
   border-radius:var(--frame-inner-radius);
 }
-.monthly-layout .monthly-frame legend{
+:is(.monthly-layout .monthly-frame,.year-quarter-result) legend{
   margin-left:var(--frame-legend-offset);
   max-width:calc(100% - var(--frame-legend-offset));
+  letter-spacing:.06em;
+  overflow-wrap:anywhere;
 }
 @media(max-width:340px){
-  .monthly-layout .monthly-frame{--frame-inset:8px;}
+  :is(.monthly-layout .monthly-frame,.year-quarter-result){--frame-inset:8px;}
 }
 
 /* v1.66 — 年間と同じ色の役割分担。月間のアクセント色のみローズ系。 */
