@@ -1975,18 +1975,16 @@ button.year-row:active{background:#ffffff9c;}
 .year-story-pair{margin-top:0;}
 .year-detail-section .year-summary{padding:14px 0 0;border-top:1px solid #ffffff90;}
 /* v1.44 — 縦読みは月順の年表と解説を並べる。期間ラベルは重ねない。 */
-.year-vertical-group{display:grid;grid-template-columns:minmax(88px,29%) minmax(0,1fr);gap:12px;align-items:start;margin:20px 0 24px;}
-.year-vertical-track{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:15px;position:relative;min-width:0;}
-.year-vertical-step{position:relative;min-width:0;min-height:56px;padding:8px 3px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;text-align:center;border-radius:9px;background:linear-gradient(150deg,#ffffff70,#ffffff30);border:1px solid #ffffff70;}
-.year-vertical-step:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-16px;width:5px;height:5px;border-right:1px solid #9984ad;border-bottom:1px solid #9984ad;transform:translate(-50%,-5px) rotate(45deg);}
-.year-vertical-step span{font-size:11px;color:#82728d;font-weight:600;line-height:1.3;}
-.year-vertical-step strong{font-size:13px;line-height:1.4;overflow-wrap:anywhere;font-weight:700;}
+/* v1.46 — compact timeline, with the complete associated reading alongside. */
+.year-vertical-group{display:grid;grid-template-columns:minmax(100px,31%) minmax(0,1fr);gap:12px;align-items:start;margin:18px 0 24px;}
+.year-vertical-track{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;position:relative;min-width:0;}
+.year-vertical-step{position:relative;min-width:0;min-height:29px;padding:4px 4px 4px 27px;display:flex;justify-content:center;align-items:center;text-align:center;border-radius:6px;background:linear-gradient(150deg,#ffffff65,#ffffff25);border:1px solid #ffffff70;isolation:isolate;}
+.year-vertical-step:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-8px;height:7px;width:1px;background:#9984ad80;}
+.year-vertical-step span{position:absolute;left:3px;top:50%;transform:translateY(-50%);width:23px;text-align:center;font-size:19px;color:#88739b80;font-weight:750;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px;}
+.year-vertical-step strong{font-size:12px;line-height:1.35;overflow-wrap:anywhere;font-weight:700;}
 .year-vertical-copy{min-width:0;padding-top:1px;}
 .year-vertical-group + .prose{margin-top:1em;}
 .year-vertical-group.no-copy{grid-template-columns:minmax(100px,45%);justify-content:center;}
-.year-vertical-group.long-track .year-vertical-step{min-height:42px;padding:5px 3px;gap:2px;}
-.year-vertical-group.long-track .year-vertical-track{gap:12px;}
-.year-vertical-group.long-track .year-vertical-step:not(:last-child)::after{bottom:-13px;}
 #yearDetailBody{padding-bottom:24px;}
 /* v1.38 — 年間編集も月間編集と同じ全画面ガラスダイアログ。 */
 #yearEditor{outline:none;}
@@ -3637,12 +3635,15 @@ html.year-compact #yearBack{min-height:39px;}
         match.names.push(...next.names);match.last=next.last;j=k+1;
       }
       while(j<lines.length&&!lines[j].trim())j++;
-      // 最初の解説段落は年表の右に置く。後続の総括は全幅のまま。
-      const copy=[];while(j<lines.length&&lines[j].trim()&&!yearVerticalMatch(lines[j],data)&&!/^(テーマ|影響|結果)(?:の(?:カード|流れ|縦読み))?\s*[:：]?\s*$/.test(lines[j].trim())){copy.push(lines[j]);j++;}
+      // 空行は段落区切りとして保持し、次のカード列・役割見出しまでを右側に収録。
+      const copy=[];
+      const roleHeading=line=>/^(?:[■□◆◇●○▪︎•・*#\s]+)?(?:テーマ|影響|結果)(?:の(?:カード|流れ|縦読み))?\s*[:：]?\s*$/.test(line.trim().normalize('NFKC'));
+      while(j<lines.length&&!yearVerticalMatch(lines[j],data)&&!roleHeading(lines[j])){copy.push(lines[j]);j++;}
+      while(copy.length&&!copy[copy.length-1].trim())copy.pop();
       if(match.label)parent.append(yearEl('div','year-sub-label',match.label));
       const group=yearEl('div','year-vertical-group'+(copy.length?'':' no-copy')+(match.names.length>4?' long-track':''));
       const track=yearEl('ol','year-vertical-track');track.setAttribute('aria-label',`${['テーマ','影響','結果'][match.role]}の流れ`);
-      match.names.forEach((name,k)=>{const step=yearEl('li','year-vertical-step');step.append(yearEl('span','',`${match.first+k}月`),yearEl('strong','',name));track.append(step);});
+      match.names.forEach((name,k)=>{const step=yearEl('li','year-vertical-step');step.setAttribute('aria-label',`${match.first+k}月 ${name}`);step.append(yearEl('span','',String(match.first+k)),yearEl('strong','',name));track.append(step);});
       group.append(track);
       if(copy.length){const prose=yearEl('div','year-vertical-copy');yearProse(prose,copy.join('\n'));group.append(prose);}
       parent.append(group);i=j-1;
