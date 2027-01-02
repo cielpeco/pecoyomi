@@ -2079,23 +2079,23 @@ html.year-compact #yearBack{min-height:39px;}
 @media(prefers-reduced-motion:reduce){#yearDetailSparkles{display:none;}}
 
 
-/* v1.57 — 年間トップ：年号の光の呼吸と、背景を漂う柔らかな光。
+/* v1.58 — 年間トップ：年号の光の呼吸と、背景を漂う柔らかな光。
    PAN・キーボード対策・詳細のパーティクルには干渉しない。 */
 html.year-settled:not(.year-leaving) #yearScreen.is-active::before{
   content:"";position:absolute;z-index:-1;pointer-events:none;
   top:-12%;left:-25%;width:150%;height:82%;
   background:
-    radial-gradient(ellipse 37% 48% at 44% 37%,rgba(255,255,255,.60) 0%,rgba(255,250,255,.30) 36%,rgba(255,255,255,0) 100%),
-    radial-gradient(ellipse 31% 40% at 68% 54%,rgba(245,225,255,.52) 0%,rgba(245,225,255,0) 100%);
-  opacity:.36;transform:translate3d(-8%,0,0);
+    radial-gradient(ellipse 29% 41% at 44% 37%,rgba(255,255,255,.72) 0%,rgba(255,250,255,.38) 36%,rgba(255,255,255,0) 100%),
+    radial-gradient(ellipse 26% 35% at 68% 54%,rgba(202,182,242,.58) 0%,rgba(245,225,255,0) 100%);
+  opacity:.50;transform:translate3d(-12%,0,0);
 }
 @keyframes yearNumberBreath{
   0%,100%{text-shadow:0 0 7px rgba(255,255,255,.20),0 0 18px rgba(248,232,255,.10);}
-  50%{text-shadow:0 0 20px rgba(255,255,255,.90),0 0 42px rgba(248,232,255,.68);}
+  50%{text-shadow:0 0 14px rgba(255,255,255,.58),0 0 30px rgba(248,232,255,.38);}
 }
 @keyframes yearAmbientDrift{
-  0%,100%{opacity:.34;transform:translate3d(-9%,-2%,0);}
-  50%{opacity:.86;transform:translate3d(9%,4%,0);}
+  0%,100%{opacity:.50;transform:translate3d(-12%,-3%,0);}
+  50%{opacity:.92;transform:translate3d(12%,5%,0);}
 }
 @media(prefers-reduced-motion:no-preference){
   html.year-settled:not(.year-leaving) #yearScreen.is-active #yearNumber{
