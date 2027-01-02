@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="pecoyomi" />
   <title>pecoyomi</title>
-  <!-- pecoyomi v1.44 -->
+  <!-- pecoyomi v1.45 -->
   <style>
     :root{
       --bg:#FFFAFC;
@@ -1984,6 +1984,9 @@ button.year-row:active{background:#ffffff9c;}
 .year-vertical-copy{min-width:0;padding-top:1px;}
 .year-vertical-group + .prose{margin-top:1em;}
 .year-vertical-group.no-copy{grid-template-columns:minmax(100px,45%);justify-content:center;}
+.year-vertical-group.long-track .year-vertical-step{min-height:42px;padding:5px 3px;gap:2px;}
+.year-vertical-group.long-track .year-vertical-track{gap:12px;}
+.year-vertical-group.long-track .year-vertical-step:not(:last-child)::after{bottom:-13px;}
 #yearDetailBody{padding-bottom:24px;}
 /* v1.38 — 年間編集も月間編集と同じ全画面ガラスダイアログ。 */
 #yearEditor{outline:none;}
@@ -3586,15 +3589,37 @@ html.year-compact #yearBack{min-height:39px;}
     }
     return lines.join('\n').trim();
   }
-  // 読みの方向を、画面上でも上から下へ揃える。登録されたカードと一致する列だけを変換。
-  function yearVerticalMatch(line,data){
-    const m=line.match(/^\s*(\d{1,2})\s*月?\s*[〜～~–－-]\s*(\d{1,2})\s*月\s*[：:｜|]\s*(.+?)\s*$/);
-    if(!m)return null;
-    const first=Number(m[1]),last=Number(m[2]);if(first<1||last>12||last<=first)return null;
-    const names=m[3].split(/\s*[・→➡⇒｜|、]\s*/).map(x=>x.trim());
-    if(names.length!==last-first+1)return null;
-    const role=[0,1,2].find(c=>names.every((name,i)=>name===data.months[first+i].cards[c]));
-    return role===undefined?null:{first,last,names,role};
+  // v1.45 — 期間指定・月付き・カード名だけ・複数行の縦読みを登録カードと照合する。
+  // 文章中のカード名は変換せず、列挙だけの行を対象にする。
+  function yearVerticalMatch(line,data,expected){
+    const roles=['テーマ','影響','結果'];
+    let value=line.normalize('NFKC').trim().replace(/^\s*(?:[-*•●▪︎]+\s*|#{1,6}\s*)/,'').replace(/\*\*/g,'').trim();
+    if(!value)return null;
+    let first=null,last=null,roleHint=null,label='';
+    const head=value.match(/^(テーマ|影響|結果)(?:の(?:カード|流れ|縦読み))?\s*[:：|｜]\s*/);
+    if(head){roleHint=roles.indexOf(head[1]);label=head[0].replace(/[:：|｜\s]+$/,'');value=value.slice(head[0].length);}
+    const period=value.match(/^\s*(\d{1,2})\s*月?\s*[〜～~–—−－-]\s*(\d{1,2})\s*月\s*(?:[:：|｜]|\s)\s*/);
+    if(period){first=Number(period[1]);last=Number(period[2]);value=value.slice(period[0].length);if(first<1||last>12||last<first)return null;}
+    // 記号や空白の違いは許容するが、カード名は登録済みの並びと一致する場合だけ変換する。
+    const tokens=value.split(/\s*(?:->|[・→➡⇒➜➝➞>|｜\/、,，])\s*/u).map(x=>x.trim()).filter(Boolean);
+    const names=[],months=[];
+    for(const token of tokens){
+      const m=token.match(/^(\d{1,2})\s*月\s*[:：|｜.、]?\s*(.+)$/);
+      names.push((m?m[2]:token).trim());months.push(m?Number(m[1]):null);
+    }
+    if(!names.length||names.length>12)return null;
+    if(names.length===1&&first===null&&months[0]===null)return null;
+    const norm=x=>String(x).normalize('NFKC').trim().replace(/[\uFE0E\uFE0F]/g,'');
+    const hits=[];
+    for(let c=0;c<3;c++){
+      if(roleHint!==null&&c!==roleHint)continue;
+      for(let n=1;n+names.length-1<=12;n++){
+        if(first!==null&&(n!==first||n+names.length-1!==last))continue;
+        if(names.every((name,i)=>(months[i]===null||months[i]===n+i)&&norm(name)===norm(data.months[n+i].cards[c]))){hits.push({first:n,last:n+names.length-1,names:names.map((_,i)=>data.months[n+i].cards[c]),role:c,label});}
+      }
+    }
+    const next=expected&&hits.find(h=>h.role===expected.role&&h.first===expected.last+1);
+    return next||(hits.length===1?hits[0]:null);
   }
   function yearVerticalProse(parent,raw,data){
     const lines=raw.split('\n');let plain=[];
@@ -3603,10 +3628,19 @@ html.year-compact #yearBack{min-height:39px;}
       const match=yearVerticalMatch(lines[i],data);
       if(!match){plain.push(lines[i]);continue;}
       flush();
-      // 直後の最初の段落だけを年表に添え、それ以降の総括は全幅に戻す。
-      let j=i+1;while(j<lines.length&&!lines[j].trim())j++;
-      const copy=[];while(j<lines.length&&lines[j].trim()&&!yearVerticalMatch(lines[j],data)){copy.push(lines[j]);j++;}
-      const group=yearEl('div','year-vertical-group'+(copy.length?'':' no-copy'));
+      // 3枚ずつ折り返した連続列はひとつの年表にまとめる。
+      let j=i+1;
+      while(j<lines.length){
+        let k=j;while(k<lines.length&&!lines[k].trim())k++;
+        const next=k<lines.length?yearVerticalMatch(lines[k],data,match):null;
+        if(!next||next.label||next.role!==match.role||next.first!==match.last+1)break;
+        match.names.push(...next.names);match.last=next.last;j=k+1;
+      }
+      while(j<lines.length&&!lines[j].trim())j++;
+      // 最初の解説段落は年表の右に置く。後続の総括は全幅のまま。
+      const copy=[];while(j<lines.length&&lines[j].trim()&&!yearVerticalMatch(lines[j],data)&&!/^(テーマ|影響|結果)(?:の(?:カード|流れ|縦読み))?\s*[:：]?\s*$/.test(lines[j].trim())){copy.push(lines[j]);j++;}
+      if(match.label)parent.append(yearEl('div','year-sub-label',match.label));
+      const group=yearEl('div','year-vertical-group'+(copy.length?'':' no-copy')+(match.names.length>4?' long-track':''));
       const track=yearEl('ol','year-vertical-track');track.setAttribute('aria-label',`${['テーマ','影響','結果'][match.role]}の流れ`);
       match.names.forEach((name,k)=>{const step=yearEl('li','year-vertical-step');step.append(yearEl('span','',`${match.first+k}月`),yearEl('strong','',name));track.append(step);});
       group.append(track);
