@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="pecoyomi" />
   <title>pecoyomi</title>
-  <!-- pecoyomi v1.49 -->
+  <!-- pecoyomi v1.50 -->
   <style>
     :root{
       --bg:#FFFAFC;
@@ -1960,8 +1960,8 @@ button.year-row:active{background:#ffffff9c;}
 .year-reading-sub + .year-reading-sub{margin-top:44px;}
 .year-reading-sub h3{margin:0 0 10px;}
 .year-sub-label{font-size:12px;font-weight:800;color:#7d6990;letter-spacing:.08em;display:flex;align-items:center;gap:7px;margin:0 0 10px;line-height:1.2;}
-.year-detail-section .year-sub-label{font-size:14px;line-height:1.4;margin:42px 0 12px;color:#7d6990;}
-.year-sub-label::before{content:"";display:block;width:8px;height:8px;border-radius:2px;background:#8d78a6;box-shadow:0 0 0 3px #ffffff40;}
+.year-detail-section .year-sub-label{font-size:16px;line-height:1.4;margin:42px 0 12px;color:#7d6990;}
+.year-sub-label::before{content:"";display:block;width:8px;height:8px;border-radius:2px;background:#8d78a6;flex:none;}
 .year-quarter-rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 10px;}
 .year-quarter-rail span{font-size:12px;font-weight:700;text-align:center;padding:5px 0;border-radius:5px;background:#ffffff45;color:#7a6489;}
 .year-detail-matrix{width:100%;table-layout:fixed;border-spacing:0;font-size:12px;text-align:center;margin:12px 0 22px;border-collapse:separate;overflow:hidden;border-radius:10px;background:#ffffff24;}
@@ -1978,12 +1978,17 @@ button.year-row:active{background:#ffffff9c;}
 .year-detail-section .year-summary{padding:14px 0 0;border-top:1px solid #ffffff90;}
 /* v1.48 — タイムラインは補助情報として淡く。数字を軸に、本文の横で読み進められる構成。 */
 .year-vertical-group{display:grid;grid-template-columns:minmax(110px,34%) minmax(0,1fr);gap:14px;align-items:start;margin:20px 0 28px;}
-.year-vertical-track{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px;position:sticky;top:var(--year-track-top,10px);align-self:start;min-width:0;}
+/* v1.50 — 小見出しとタイムラインを一緒に追従。短文では固定しない。 */
+.year-vertical-rail{min-width:0;align-self:start;}
+.year-vertical-group.has-heading{margin-top:42px;}
+.year-detail-section .year-vertical-rail .year-sub-label{margin:0 0 20px;letter-spacing:0;overflow-wrap:anywhere;}
+.year-vertical-group.is-following .year-vertical-rail{position:sticky;top:10px;}
+.year-vertical-track{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px;min-width:0;}
 .year-vertical-step{position:relative;min-width:0;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:28px;}
-.year-vertical-step:not(:last-child)::after{content:"";position:absolute;left:17px;top:calc(50% + 14px);bottom:-16px;width:1px;transform:translateX(-50%);background:#a691bf80;}
-.year-vertical-step span{display:grid;place-items:center;width:34px;height:28px;border-radius:8px;background:linear-gradient(150deg,#ffffff82,#ffffff40);border:1px solid #ffffff92;box-shadow:inset 0 1px 0 #ffffff96,0 2px 7px #6b517908;font-size:18px;color:#ffffff86;font-weight:760;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.04em;}
+.year-vertical-step:not(:last-child)::after{content:"";position:absolute;left:17px;top:calc(50% + 14px);bottom:-16px;width:2px;transform:translateX(-50%);background:#ffffff;}
+.year-vertical-step span{display:grid;place-items:center;width:34px;height:28px;border-radius:8px;background:linear-gradient(150deg,#ffffff82,#ffffff40);border:1px solid #ffffff92;box-shadow:inset 0 1px 0 #ffffff96,0 2px 7px #6b517908;font-size:18px;color:#a28bb7;font-weight:760;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.04em;}
 .year-vertical-step strong{display:block;font-size:13px;line-height:1.5;overflow-wrap:anywhere;font-weight:700;color:#88739b;text-align:left;justify-self:start;}
-.year-vertical-copy{min-width:0;padding-top:2px;}
+.year-vertical-copy{min-width:0;padding-top:calc(2px + var(--year-role-head-height,0px));}
 .year-vertical-group + .prose{margin-top:1.15em;}
 .year-vertical-group.no-copy{grid-template-columns:minmax(118px,58%);justify-content:flex-start;}
 .year-bridge-rail{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:6px;align-items:center;margin:0 0 12px;}
@@ -3646,10 +3651,14 @@ html.year-compact #yearBack{min-height:39px;}
       while(j<lines.length&&!yearVerticalMatch(lines[j],data)&&!roleHeading(lines[j])){copy.push(lines[j]);j++;}
       while(copy.length&&!copy[copy.length-1].trim())copy.pop();
       if(match.label)parent.append(yearEl('h3','year-sub-label',match.label));
+      const heading=parent.lastElementChild?.classList.contains('year-sub-label')?parent.lastElementChild:null;
       const group=yearEl('div','year-vertical-group'+(copy.length?'':' no-copy')+(match.names.length>4?' long-track':''));
+      const rail=yearEl('div','year-vertical-rail');
+      // 明示された小見出しだけを移動。原文にない役割見出しを追加しない。
+      if(heading){rail.append(heading);group.classList.add('has-heading');}
       const track=yearEl('ol','year-vertical-track');track.setAttribute('aria-label',`${['テーマ','影響','結果'][match.role]}の流れ`);
       match.names.forEach((name,k)=>{const step=yearEl('li','year-vertical-step');step.setAttribute('aria-label',`${match.first+k}月 ${name}`);step.append(yearEl('span','',String(match.first+k)),yearEl('strong','',name));track.append(step);});
-      group.append(track);
+      rail.append(track);group.append(rail);
       if(copy.length){const prose=yearEl('div','year-vertical-copy');yearProse(prose,copy.join('\n'));group.append(prose);}
       parent.append(group);i=j-1;
     }
@@ -3707,7 +3716,21 @@ html.year-compact #yearBack{min-height:39px;}
     for(const k of keys){const section=yearEl('section','year-detail-section');section.dataset.focus=`e:${k}`;yearSectionHead(section,yearSectionEnglish[yearSectionNames.indexOf(k)]||'READING',k);yearStructuredExtra(section,k,data.extras[k],data);body.append(section);}
     const pad=yearEl('div');pad.id='yearDetailPad';pad.setAttribute('aria-hidden','true');body.append(pad);
   }
-  function fitYearTracks(){const body=$('yearDetailBody');for(const track of body.querySelectorAll('.year-vertical-track'))track.style.setProperty('--year-track-top',Math.min(10,body.clientHeight-track.offsetHeight-12)+'px');}
+  function fitYearTracks(){
+    const body=$('yearDetailBody');
+    for(const group of body.querySelectorAll('.year-vertical-group')){
+      const rail=group.querySelector('.year-vertical-rail');
+      const copy=group.querySelector('.year-vertical-copy'),prose=copy?.querySelector('.prose');
+      // offsetParent は sticky で変わり得るため、位置の差ではなく見出しの実寸を使う。
+      const heading=rail.querySelector('.year-sub-label');
+      const headingHeight=heading?heading.offsetHeight+parseFloat(getComputedStyle(heading).marginBottom):0;
+      group.style.setProperty('--year-role-head-height',`${headingHeight}px`);
+      const lineHeight=prose?parseFloat(getComputedStyle(prose).lineHeight):0;
+      const isLong=!!prose&&lineHeight>0&&prose.offsetHeight>lineHeight*3+1;
+      // 画面内に収まる場合のみ固定。長い年表は通常スクロールで最後まで参照可能。
+      group.classList.toggle('is-following',isLong&&rail.offsetHeight<=body.clientHeight-22);
+    }
+  }
   function scrollYearFocus(key){const b=$('yearDetailBody'),pad=$('yearDetailPad');if(pad)pad.style.height=`${Math.max(0,b.clientHeight-80)}px`;const section=[...b.querySelectorAll('[data-focus]')].find(x=>x.dataset.focus===key);if(section)b.scrollTop=b.scrollTop+section.getBoundingClientRect().top-b.getBoundingClientRect().top-10;else b.scrollTop=0;}
   function openYearDetail(key){makeYearDetail();const dlg=$('yearDetail');fadeInDialog(dlg);scrollYearFocus(key);requestAnimationFrame(()=>{fitYearTracks();scrollYearFocus(key);requestAnimationFrame(()=>{fitYearTracks();scrollYearFocus(key);});});}
   function closeYearDetail(){fadeOutDialog($('yearDetail'));}
