@@ -3804,7 +3804,18 @@ html.year-settled:not(.year-leaving) #yearScreen.is-active::before{
       group.classList.toggle('is-following',isLong&&rail.offsetHeight<=body.clientHeight-22);
     }
   }
-  function scrollYearFocus(key){const b=$('yearDetailBody'),pad=$('yearDetailPad');if(pad)pad.style.height=`${Math.max(0,b.clientHeight-80)}px`;const section=[...b.querySelectorAll('[data-focus]')].find(x=>x.dataset.focus===key);if(section)b.scrollTop=b.scrollTop+section.getBoundingClientRect().top-b.getBoundingClientRect().top-10;else b.scrollTop=0;}
+  // v1.59 — 通常の読了余白（セクション下56px＋本文下24px）を維持。
+  // 選択項目の上端揃えに不足する分だけ、末尾の補助余白を確保する。
+  function scrollYearFocus(key){
+    const b=$('yearDetailBody'),pad=$('yearDetailPad');
+    if(pad)pad.style.height='0px';
+    const section=[...b.querySelectorAll('[data-focus]')].find(x=>x.dataset.focus===key);
+    if(!section){b.scrollTop=0;return;}
+    const target=Math.max(0,b.scrollTop+section.getBoundingClientRect().top-b.getBoundingClientRect().top-10);
+    const maxScroll=Math.max(0,b.scrollHeight-b.clientHeight);
+    if(pad)pad.style.height=`${Math.max(0,Math.ceil(target-maxScroll))}px`;
+    b.scrollTop=target;
+  }
   // 起動中、再生完了した項目は静止表示。原文変更時はリセット。
   const yearRevealHistory=new Map();
   let yearRevealObserver=null, yearRevealGeneration=0, yearRevealCompleted=null;
