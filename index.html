@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="pecoyomi" />
   <title>pecoyomi</title>
-  <!-- pecoyomi v1.51 -->
+  <!-- pecoyomi v1.52 -->
   <style>
     :root{
       --bg:#FFFAFC;
@@ -1963,9 +1963,9 @@ button.year-row:active{background:#ffffff9c;}
 .year-reading-sub{margin:28px 0 0;padding:0;}
 .year-reading-sub + .year-reading-sub{margin-top:44px;}
 .year-reading-sub h3{margin:0 0 10px;}
-.year-sub-label{font-size:12px;font-weight:800;color:#7d6990;letter-spacing:.08em;display:flex;align-items:center;gap:7px;margin:0 0 10px;line-height:1.2;}
+.year-sub-label{font-size:12px;font-weight:800;color:#7d6990;letter-spacing:.08em;display:flex;align-items:center;gap:5px;margin:0 0 10px;line-height:1.2;}
 .year-detail-section .year-sub-label{font-size:16px;line-height:1.4;margin:42px 0 12px;color:#7d6990;}
-.year-sub-label::before{content:"";display:block;width:8px;height:8px;border-radius:2px;background:#8d78a6;flex:none;}
+.year-sub-label::before{content:"";display:block;width:.75em;height:.75em;border-radius:1px;background:currentColor;flex:none;}
 .year-quarter-rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 10px;}
 .year-quarter-rail span{font-size:12px;font-weight:700;text-align:center;padding:5px 0;border-radius:5px;background:#ffffff45;color:#7a6489;}
 .year-detail-matrix{width:100%;table-layout:fixed;border-spacing:0;font-size:12px;text-align:center;margin:12px 0 22px;border-collapse:separate;overflow:hidden;border-radius:10px;background:#ffffff24;}
@@ -2042,6 +2042,30 @@ html.year-compact #yearSections button{min-height:26px;font-size:11px;}
 html.year-compact #yearTable{gap:2px;}
 html.year-compact #yearBack{min-height:39px;}
 @media(prefers-reduced-motion:reduce){#yearScreen,#yearHint,#yearDetail *,#yearAtmosphere,#yearPullGlow,#yearScreen .year-shell{animation:none!important;transition:none!important;}}
+
+/* v1.52 — 年間入場。月間と同じフェードとワイプ。スクロール・stickyの座標は変更しない。 */
+@media (prefers-reduced-motion:no-preference){
+  #yearScreen.is-arriving .year-heading{animation:readingItemEntrance 650ms cubic-bezier(.22,.68,.24,1) 40ms both;}
+  #yearScreen.is-arriving #yearTable > *,
+  #yearScreen.is-arriving #yearSections > *{animation:readingItemEntrance 650ms cubic-bezier(.22,.68,.24,1) calc(100ms + var(--year-entry-delay,0ms)) both;}
+  #yearScreen.is-arriving #yearEmpty,
+  #yearScreen.is-arriving #yearBack{animation:readingItemEntrance 650ms cubic-bezier(.22,.68,.24,1) 260ms both;}
+  #yearDetail .year-reveal-pending .year-detail-kicker,
+  #yearDetail .year-reveal-pending .year-detail-head h2,
+  #yearDetail .year-reveal-pending > :not(.year-detail-head){opacity:0;}
+  #yearDetail .year-reveal-pending .year-detail-head{border-bottom-color:transparent;}
+  #yearDetail .year-reveal-pending.year-reveal-visible .year-detail-head{animation:yearRuleEntrance 650ms cubic-bezier(.22,.68,.24,1) 100ms both;}
+  #yearDetail .year-reveal-pending.year-reveal-visible .year-detail-kicker{animation:readingItemEntrance 650ms cubic-bezier(.22,.68,.24,1) both;}
+  #yearDetail .year-reveal-pending.year-reveal-visible .year-detail-head h2{
+    -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 30%,transparent 40%,transparent 100%);
+    mask-image:linear-gradient(90deg,#000 0%,#000 30%,transparent 40%,transparent 100%);
+    -webkit-mask-size:300% 100%;mask-size:300% 100%;
+    -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+    animation:readingTitleSoftReveal 820ms cubic-bezier(.22,.66,.30,1) 60ms both;
+  }
+  #yearDetail .year-reveal-pending.year-reveal-visible > :not(.year-detail-head){animation:readingItemEntrance 650ms cubic-bezier(.22,.68,.24,1) 230ms both;}
+}
+@keyframes yearRuleEntrance{from{border-bottom-color:transparent;}to{border-bottom-color:var(--separator);}}
 
 </style>
 </head>
@@ -3737,7 +3761,60 @@ html.year-compact #yearBack{min-height:39px;}
     }
   }
   function scrollYearFocus(key){const b=$('yearDetailBody'),pad=$('yearDetailPad');if(pad)pad.style.height=`${Math.max(0,b.clientHeight-80)}px`;const section=[...b.querySelectorAll('[data-focus]')].find(x=>x.dataset.focus===key);if(section)b.scrollTop=b.scrollTop+section.getBoundingClientRect().top-b.getBoundingClientRect().top-10;else b.scrollTop=0;}
-  function openYearDetail(key){makeYearDetail();const dlg=$('yearDetail');fadeInDialog(dlg);scrollYearFocus(key);requestAnimationFrame(()=>{fitYearTracks();scrollYearFocus(key);requestAnimationFrame(()=>{fitYearTracks();scrollYearFocus(key);});});}
+  // 起動中、再生完了した項目は静止表示。原文変更時はリセット。
+  const yearRevealHistory=new Map();
+  let yearRevealObserver=null, yearRevealGeneration=0, yearRevealCompleted=null;
+  function clearYearReveal(){
+    yearRevealGeneration++;
+    if(yearRevealObserver){yearRevealObserver.disconnect();yearRevealObserver=null;}
+    $('yearDetailBody').querySelectorAll('.year-reveal-pending,.year-reveal-visible').forEach(el=>el.classList.remove('year-reveal-pending','year-reveal-visible'));
+    yearRevealCompleted=null;
+  }
+  function prepareYearReveal(){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window))return;
+    const raw=yearRecords[String(yearView)]?.raw;
+    let history=yearRevealHistory.get(yearView);
+    if(!history||history.raw!==raw){history={raw,completed:new Set()};yearRevealHistory.set(yearView,history);}
+    yearRevealCompleted=history.completed;
+    $('yearDetailBody').querySelectorAll('.year-detail-section').forEach(el=>{
+      if(!history.completed.has(el.dataset.focus))el.classList.add('year-reveal-pending');
+    });
+  }
+  function startYearReveal(){
+    if(!yearRevealCompleted)return;
+    const body=$('yearDetailBody');
+    const pending=[...body.querySelectorAll('.year-reveal-pending')];
+    if(!pending.length)return;
+    const reveal=el=>{el.classList.add('year-reveal-visible');yearRevealObserver?.unobserve(el);};
+    const generation=yearRevealGeneration;
+    yearRevealObserver=new IntersectionObserver(entries=>{
+      if(generation!==yearRevealGeneration||!$('yearDetail').open)return;
+      for(const entry of entries)if(entry.isIntersecting)reveal(entry.target);
+    },{root:body,rootMargin:'0px 0px -10% 0px',threshold:0});
+    const rect=body.getBoundingClientRect();
+    pending.forEach(el=>{
+      const r=el.getBoundingClientRect();
+      if(r.bottom>rect.top&&r.top<rect.top+rect.height*.90)reveal(el);
+      else yearRevealObserver.observe(el);
+    });
+  }
+  $('yearDetailBody').addEventListener('animationend',e=>{
+    if(e.animationName!=='readingTitleSoftReveal'||!e.target.matches('.year-detail-head h2'))return;
+    const section=e.target.closest('.year-reveal-visible');
+    if(!section||!yearRevealCompleted)return;
+    yearRevealCompleted.add(section.dataset.focus);
+    section.classList.remove('year-reveal-pending','year-reveal-visible');
+  });
+  $('yearDetail').addEventListener('close',clearYearReveal);
+  function openYearDetail(key){
+    const dlg=$('yearDetail');if(dlg.open)return;
+    clearYearReveal();makeYearDetail();prepareYearReveal();
+    const generation=yearRevealGeneration;
+    fadeInDialog(dlg);scrollYearFocus(key);
+    requestAnimationFrame(()=>{if(!dlg.open||generation!==yearRevealGeneration)return;fitYearTracks();scrollYearFocus(key);
+      requestAnimationFrame(()=>{if(!dlg.open||generation!==yearRevealGeneration)return;fitYearTracks();scrollYearFocus(key);startYearReveal();});
+    });
+  }
   function closeYearDetail(){fadeOutDialog($('yearDetail'));}
   let yearEditorClosing=false;
   // 月間編集と同じく、閉じた後にスクロール位置だけを復元する。
@@ -3796,6 +3873,12 @@ html.year-compact #yearBack{min-height:39px;}
     yearHint.style.transition=`${ease}, opacity ${yearMotion?150:0}ms ease-out`;
     if(commit){
       yearActive=true;document.documentElement.classList.add('year-onstage');yearLayer.classList.add('is-active');yearAtmosphere.classList.add('is-annual');
+      if(yearMotion){
+        yearLayer.querySelectorAll('#yearTable > *,#yearSections > *').forEach((el,i)=>el.style.setProperty('--year-entry-delay',`${Math.min(i*25,450)}ms`));
+        yearLayer.classList.add('is-arriving');
+        window.clearTimeout(yearArrivalTimer);
+        yearArrivalTimer=window.setTimeout(()=>yearLayer.classList.remove('is-arriving'),1250);
+      }
       yearLayer.style.transform='translate3d(0,0,0)';appSwipeRegion.style.transform=`translate3d(0,var(--stable-screen-height,100vh),0)`;
       appSwipeRegion.inert=true;yearLayer.inert=false;yearLayer.setAttribute('aria-hidden','false');
       setYearHint(1+Math.min(1,yearPullDistance/140)*.75,yearPull*.48,0);
@@ -3808,7 +3891,8 @@ html.year-compact #yearBack{min-height:39px;}
     // Keep the preview behind the annual PAN until the final atmosphere is opaque.
     setTimeout(()=>{yearLayer.classList.remove('is-pulling');yearTransitioning=false;yearPull=0;yearPullDistance=0;yearPullGlow.style.transition='none';yearPullGlow.style.opacity='0';if(commit){appSwipeRegion.classList.add('year-offstage');appSwipeRegion.style.transition='none';appSwipeRegion.style.transform='';window.scrollTo(0,0);document.documentElement.classList.add('year-settled');}else{appSwipeRegion.style.transform='';appSwipeRegion.style.transition='';yearHint.style.transition='';}},yearMotion+30);
   }
-  function prepareYearPull(){yearView=state.viewYear;renderYear();}
+  let yearArrivalTimer;
+  function prepareYearPull(){window.clearTimeout(yearArrivalTimer);yearLayer.classList.remove('is-arriving');yearView=state.viewYear;renderYear();}
   function returnFromYear(){
     if(!yearActive||yearTransitioning)return;yearTransitioning=true;document.documentElement.classList.add('year-leaving');
     yearLayer.style.transition='none';yearLayer.style.transform='translate3d(0,0,0)';
@@ -3819,7 +3903,7 @@ html.year-compact #yearBack{min-height:39px;}
     void appSwipeRegion.offsetHeight;void yearLayer.offsetHeight;
     const ease=`transform ${yearMotion}ms cubic-bezier(.22,.8,.25,1)`;
     yearLayer.style.transition=ease;appSwipeRegion.style.transition=ease;
-    yearLayer.classList.add('is-returning');yearAtmosphere.classList.remove('is-annual');
+    window.clearTimeout(yearArrivalTimer);yearLayer.classList.remove('is-arriving');yearLayer.classList.add('is-returning');yearAtmosphere.classList.remove('is-annual');
     yearLayer.style.transform='translate3d(0,-100%,0)';appSwipeRegion.style.transform='translate3d(0,0,0)';
     yearHint.style.transition='none';setYearHint(1,0,0);
     requestAnimationFrame(()=>{yearHint.style.transition=`opacity ${yearMotion?220:0}ms ease-in`;setYearHint();});
