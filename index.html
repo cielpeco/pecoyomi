@@ -2173,6 +2173,32 @@ html.year-settled:not(.year-leaving) #yearScreen.is-active::before{
 @media(max-width:340px){.monthly-layout .monthly-flow:not(.is-single) .monthly-step{flex:1 1 40%;}.monthly-layout .monthly-group{gap:7px;}.monthly-layout .monthly-frame{padding-inline:7px;}}
 
 
+/* v1.67 — カードと囲みの角丸を同心にする。外R = 内R + padding + border。 */
+.monthly-layout .monthly-frame:has(.monthly-flow,.monthly-vertical,.monthly-comparison){
+  --frame-inner-radius:12px;
+  --frame-inset:10px;
+  --frame-stroke:1px;
+  border-radius:calc(var(--frame-inner-radius) + var(--frame-inset) + var(--frame-stroke));
+  padding-inline:var(--frame-inset);
+  padding-bottom:var(--frame-inset);
+}
+.monthly-layout .monthly-frame:has(.monthly-flow,.monthly-vertical){
+  /* fieldsetの上辺はlegendの中央に来るため、半行分を差し引く。 */
+  padding-top:calc(var(--frame-inset) - 7.7px + .5px);
+}
+.monthly-layout .monthly-frame:has(.monthly-flow,.monthly-vertical) .year-card-tile{
+  border-radius:var(--frame-inner-radius);
+}
+.monthly-layout .monthly-frame:has(.monthly-comparison){--frame-inner-radius:8px;}
+.monthly-layout .monthly-frame:has(.monthly-comparison) .monthly-compare-cell{border-radius:var(--frame-inner-radius);}
+.monthly-layout .monthly-frame:has(.monthly-flow,.monthly-vertical,.monthly-comparison) legend{
+  margin-left:calc(var(--frame-inner-radius) + 2px);
+  max-width:calc(100% - var(--frame-inner-radius) - 2px);
+}
+@media(max-width:340px){
+  .monthly-layout .monthly-frame:has(.monthly-flow,.monthly-vertical,.monthly-comparison){--frame-inset:8px;}
+}
+
 /* v1.66 — 年間と同じ色の役割分担。月間のアクセント色のみローズ系。 */
 #readingDialog,.monthly-layout{
   --month-accent:#a05d7e;
