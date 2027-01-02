@@ -1974,17 +1974,16 @@ button.year-row:active{background:#ffffff9c;}
 .year-card-pair .year-card-tile strong{font-size:16px;}
 .year-story-pair{margin-top:0;}
 .year-detail-section .year-summary{padding:14px 0 0;border-top:1px solid #ffffff90;}
-/* v1.44 — 縦読みは月順の年表と解説を並べる。期間ラベルは重ねない。 */
-/* v1.46 — compact timeline, with the complete associated reading alongside. */
-.year-vertical-group{display:grid;grid-template-columns:minmax(100px,31%) minmax(0,1fr);gap:12px;align-items:start;margin:18px 0 24px;}
-.year-vertical-track{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;position:relative;min-width:0;}
-.year-vertical-step{position:relative;min-width:0;min-height:29px;padding:4px 4px 4px 27px;display:flex;justify-content:center;align-items:center;text-align:center;border-radius:6px;background:linear-gradient(150deg,#ffffff65,#ffffff25);border:1px solid #ffffff70;isolation:isolate;}
-.year-vertical-step:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-8px;height:7px;width:1px;background:#9984ad80;}
-.year-vertical-step span{position:absolute;left:3px;top:50%;transform:translateY(-50%);width:23px;text-align:center;font-size:19px;color:#88739b80;font-weight:750;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px;}
-.year-vertical-step strong{font-size:12px;line-height:1.35;overflow-wrap:anywhere;font-weight:700;}
+/* v1.47 — タイムラインは「数字基準」。数字だけをラベル化し、カード名は左寄せで添える。 */
+.year-vertical-group{display:grid;grid-template-columns:minmax(110px,34%) minmax(0,1fr);gap:14px;align-items:start;margin:18px 0 26px;}
+.year-vertical-track{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px;position:relative;min-width:0;}
+.year-vertical-step{position:relative;min-width:0;display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px;align-items:center;text-align:left;min-height:28px;}
+.year-vertical-step:not(:last-child)::after{content:"";position:absolute;left:17px;top:calc(50% + 14px);bottom:-16px;width:1px;transform:translateX(-50%);background:#9984ad8a;}
+.year-vertical-step span{display:grid;place-items:center;width:34px;height:28px;border-radius:8px;background:linear-gradient(150deg,#ffffff72,#ffffff30);border:1px solid #ffffff78;box-shadow:inset 0 1px 0 #ffffff8c,0 2px 7px #6b51790d;font-size:18px;color:#88739b86;font-weight:760;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.04em;}
+.year-vertical-step strong{display:block;font-size:13px;line-height:1.45;overflow-wrap:anywhere;font-weight:700;color:var(--ink);text-align:left;justify-self:start;}
 .year-vertical-copy{min-width:0;padding-top:1px;}
 .year-vertical-group + .prose{margin-top:1em;}
-.year-vertical-group.no-copy{grid-template-columns:minmax(100px,45%);justify-content:center;}
+.year-vertical-group.no-copy{grid-template-columns:minmax(110px,58%);justify-content:flex-start;}
 #yearDetailBody{padding-bottom:24px;}
 /* v1.38 — 年間編集も月間編集と同じ全画面ガラスダイアログ。 */
 #yearEditor{outline:none;}
