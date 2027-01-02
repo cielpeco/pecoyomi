@@ -1968,6 +1968,12 @@ button.year-row:active{background:#ffffff9c;}
 .year-sub-label::before{content:"";display:block;width:.75em;height:.75em;border-radius:1px;background:currentColor;flex:none;}
 .year-quarter-rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 10px;}
 .year-quarter-rail span{font-size:12px;font-weight:700;text-align:center;padding:5px 0;border-radius:5px;background:#ffffff45;color:#7a6489;}
+
+/* v1.60 — 四半期の結果の推移を見出し付きの囲みにする。 */
+.year-quarter-result{min-width:0;margin:14px 0 16px;padding:7px 14px 12px;border:1px solid #a58db388;border-radius:11px;background:#ffffff25;}
+.year-quarter-result legend{padding:0 7px;margin-left:2px;font-size:11px;line-height:1.4;letter-spacing:.08em;color:#7d6990;font-weight:700;}
+.year-quarter-result-flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;font-size:15px;font-weight:700;line-height:1.6;color:var(--ink);overflow-wrap:anywhere;}
+.year-quarter-result-flow .year-card-arrow{flex:none;}
 .year-detail-matrix{width:100%;table-layout:fixed;border-spacing:0;font-size:12px;text-align:center;margin:12px 0 22px;border-collapse:separate;overflow:hidden;border-radius:10px;background:#ffffff24;}
 .year-detail-matrix th,.year-detail-matrix td{padding:8px 3px;line-height:1.35;border-bottom:1px solid #ffffff66;overflow-wrap:anywhere;}
 .year-detail-matrix thead th{font-size:11px;color:#796786;background:#ffffff55;font-weight:700;}
@@ -3774,7 +3780,26 @@ html.year-settled:not(.year-leaving) #yearScreen.is-active::before{
         b.lines=b.lines.filter(line=>!duplicate(line));
       }
       if(b.title)sub.append(yearEl('h3','',b.title));
-      yearProse(sub,b.lines.join('\n'));section.append(sub);
+      if(quarter){
+        const resultPattern=/^\s*(?:[-*•●▪︎]+\s*|#{1,6}\s*)?(?:\*\*)?結果の推移(?:\*\*)?\s*[:：]\s*(?:\*\*)?(.+?)\s*$/;
+        let plain=[];
+        const flush=()=>{yearProse(sub,plain.join('\n'));plain=[];};
+        for(const line of b.lines){
+          const match=line.match(resultPattern);
+          if(!match){plain.push(line);continue;}
+          flush();
+          const frame=yearEl('fieldset','year-quarter-result');
+          frame.append(yearEl('legend','','結果の推移'));
+          const flow=yearEl('div','year-quarter-result-flow');
+          const value=match[1].replace(/\*\*$/,'').trim();
+          const parts=value.split(/\s*(?:->|[→➡⇒➜➝➞])\s*/u);
+          if(parts.length===3&&parts.every(Boolean))parts.forEach((part,i)=>{if(i)flow.append(yearCardArrow());flow.append(yearEl('span','',part));});
+          else flow.textContent=value;
+          frame.append(flow);sub.append(frame);
+        }
+        flush();
+      }else yearProse(sub,b.lines.join('\n'));
+      section.append(sub);
     }
   }
   function yearSectionHead(section,kicker,title){const head=yearEl('div','year-detail-head');head.append(yearEl('div','year-detail-kicker',kicker),yearEl('h2','',title));section.append(head);}
