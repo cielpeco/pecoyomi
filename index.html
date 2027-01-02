@@ -2001,8 +2001,10 @@ button.year-row:active{background:#ffffff9c;}
 .year-vertical-copy{min-width:0;padding-top:calc(2px + var(--year-role-head-height,0px));}
 .year-vertical-group + .prose{margin-top:1.15em;}
 .year-vertical-group.no-copy{grid-template-columns:minmax(118px,58%);justify-content:flex-start;}
-.year-bridge-rail{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:6px;align-items:center;margin:0 0 12px;}
-.year-bridge-rail > span:not(.year-card-arrow){font-size:12px;font-weight:700;text-align:center;padding:6px 0;border-radius:6px;background:#ffffff38;color:#846f97;}
+/* v1.61 — 月間接続も始まりと終わりと同じカード枠を使用。 */
+.year-card-pair.year-bridge-pair{margin:0 0 16px;}
+.year-bridge-pair .year-card-tile{text-align:center;}
+.year-bridge-pair .year-card-tile strong{max-width:100%;overflow-wrap:anywhere;}
 
 #yearDetailBody{padding-bottom:24px;}
 /* v1.38 — 年間編集も月間編集と同じ全画面ガラスダイアログ。 */
@@ -3772,9 +3774,11 @@ html.year-settled:not(.year-leaving) #yearScreen.is-active::before{
       // 月ラベルは矩形・カード上にあるので期間の見出しを重ねない。
       // 接続の見出しも左右のカードに月が表示されるため省略する。
       if(quarter){const rail=yearEl('div','year-quarter-rail');for(let n=b.first;n<=b.last;n++)rail.append(yearEl('span','',`${n}月`));sub.append(rail);}
-      else{const rail=yearEl('div','year-bridge-rail');rail.append(yearEl('span','',`${b.first}月の結果`),yearCardArrow(),yearEl('span','',`${b.last}月のテーマ`));sub.append(rail);
+      else{
         const norm=t=>t.normalize('NFKC').trim().replace(/[\s\uFE0E\uFE0F]/g,'');
         const left=data.months[b.first].cards[2],right=data.months[b.last].cards[0];
+        // v1.61 — 重複行を省略する前に、月・役割とカード名を両方表示する。
+        yearPair(sub,[`${b.first}月の結果`,left],[`${b.last}月のテーマ`,right],'year-bridge-pair');
         const duplicate=t=>{const parts=norm(t).split(/(?:->|[→➡⇒>])/u);return parts.length===2&&norm(parts[0])===norm(left)&&norm(parts[1])===norm(right);};
         if(duplicate(b.title))b.title='';
         b.lines=b.lines.filter(line=>!duplicate(line));
