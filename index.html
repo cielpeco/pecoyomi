@@ -1951,15 +1951,17 @@ button.year-row:active{background:#ffffff9c;}
 .year-card-tile{min-width:0;min-height:62px;padding:10px 3px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;background:linear-gradient(150deg,#ffffff70,#ffffff26);border:1px solid #ffffff70;border-radius:12px;box-shadow:inset 0 1px 0 #ffffff80,0 2px 7px #6b51790b;}
 .year-card-tile span{display:block;font-size:10px;line-height:1.3;color:#82728d;}
 .year-card-tile strong{font-size:clamp(12px,3.7vw,16px);line-height:1.4;overflow-wrap:anywhere;font-weight:700;}
-.year-card-arrow{color:#9984ad;font-size:14px;text-align:center;font-weight:400;line-height:1;}
+.year-card-arrow{color:#8d79a4;font-size:16px;text-align:center;font-weight:800;line-height:1;}
 .year-detail-section h3{font-size:16px;line-height:1.65;margin:14px 0 12px;font-weight:700;overflow-wrap:anywhere;}
 .year-detail-section .prose{white-space:pre-wrap;text-align:left;font-size:15px;line-height:1.85;margin:0;overflow-wrap:anywhere;}
 .year-detail-section .prose + .prose{margin-top:1em;}
 .year-detail-section .year-month-title{text-align:center;margin:0 0 16px;}
-.year-reading-sub{margin:24px 0 0;padding:0;}
-.year-reading-sub + .year-reading-sub{margin-top:30px;}
-.year-reading-sub h3{margin:0 0 9px;}
-.year-sub-label{font-size:11px;font-weight:700;color:#85718f;letter-spacing:.06em;display:block;margin:0 0 4px;}
+.year-reading-sub{margin:28px 0 0;padding:0;}
+.year-reading-sub + .year-reading-sub{margin-top:44px;}
+.year-reading-sub h3{margin:0 0 10px;}
+.year-sub-label{font-size:12px;font-weight:800;color:#7d6990;letter-spacing:.08em;display:flex;align-items:center;gap:7px;margin:0 0 10px;line-height:1.2;}
+.year-detail-section .year-sub-label{font-size:14px;line-height:1.4;margin:42px 0 12px;color:#7d6990;}
+.year-sub-label::before{content:"";display:block;width:8px;height:8px;border-radius:2px;background:#8d78a6;box-shadow:0 0 0 3px #ffffff40;}
 .year-quarter-rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 10px;}
 .year-quarter-rail span{font-size:12px;font-weight:700;text-align:center;padding:5px 0;border-radius:5px;background:#ffffff45;color:#7a6489;}
 .year-detail-matrix{width:100%;table-layout:fixed;border-spacing:0;font-size:12px;text-align:center;margin:12px 0 22px;border-collapse:separate;overflow:hidden;border-radius:10px;background:#ffffff24;}
@@ -1974,16 +1976,19 @@ button.year-row:active{background:#ffffff9c;}
 .year-card-pair .year-card-tile strong{font-size:16px;}
 .year-story-pair{margin-top:0;}
 .year-detail-section .year-summary{padding:14px 0 0;border-top:1px solid #ffffff90;}
-/* v1.47 — タイムラインは「数字基準」。数字だけをラベル化し、カード名は左寄せで添える。 */
-.year-vertical-group{display:grid;grid-template-columns:minmax(110px,34%) minmax(0,1fr);gap:14px;align-items:start;margin:18px 0 26px;}
-.year-vertical-track{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px;position:relative;min-width:0;}
-.year-vertical-step{position:relative;min-width:0;display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px;align-items:center;text-align:left;min-height:28px;}
-.year-vertical-step:not(:last-child)::after{content:"";position:absolute;left:17px;top:calc(50% + 14px);bottom:-16px;width:1px;transform:translateX(-50%);background:#9984ad8a;}
-.year-vertical-step span{display:grid;place-items:center;width:34px;height:28px;border-radius:8px;background:linear-gradient(150deg,#ffffff72,#ffffff30);border:1px solid #ffffff78;box-shadow:inset 0 1px 0 #ffffff8c,0 2px 7px #6b51790d;font-size:18px;color:#88739b86;font-weight:760;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.04em;}
-.year-vertical-step strong{display:block;font-size:13px;line-height:1.45;overflow-wrap:anywhere;font-weight:700;color:var(--ink);text-align:left;justify-self:start;}
-.year-vertical-copy{min-width:0;padding-top:1px;}
-.year-vertical-group + .prose{margin-top:1em;}
-.year-vertical-group.no-copy{grid-template-columns:minmax(110px,58%);justify-content:flex-start;}
+/* v1.48 — タイムラインは補助情報として淡く。数字を軸に、本文の横で読み進められる構成。 */
+.year-vertical-group{display:grid;grid-template-columns:minmax(110px,34%) minmax(0,1fr);gap:14px;align-items:start;margin:20px 0 28px;}
+.year-vertical-track{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px;position:sticky;top:var(--year-track-top,10px);align-self:start;min-width:0;}
+.year-vertical-step{position:relative;min-width:0;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:28px;}
+.year-vertical-step:not(:last-child)::after{content:"";position:absolute;left:17px;top:calc(50% + 14px);bottom:-16px;width:1px;transform:translateX(-50%);background:#a691bf80;}
+.year-vertical-step span{display:grid;place-items:center;width:34px;height:28px;border-radius:8px;background:linear-gradient(150deg,#ffffff82,#ffffff40);border:1px solid #ffffff92;box-shadow:inset 0 1px 0 #ffffff96,0 2px 7px #6b517908;font-size:18px;color:#ffffff86;font-weight:760;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.04em;}
+.year-vertical-step strong{display:block;font-size:13px;line-height:1.5;overflow-wrap:anywhere;font-weight:700;color:#88739b;text-align:left;justify-self:start;}
+.year-vertical-copy{min-width:0;padding-top:2px;}
+.year-vertical-group + .prose{margin-top:1.15em;}
+.year-vertical-group.no-copy{grid-template-columns:minmax(118px,58%);justify-content:flex-start;}
+.year-bridge-rail{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:6px;align-items:center;margin:0 0 12px;}
+.year-bridge-rail span{font-size:12px;font-weight:700;text-align:center;padding:6px 0;border-radius:6px;background:#ffffff38;color:#846f97;}
+.year-bridge-rail .year-card-arrow{background:none;padding:0;color:#8d79a4;font-size:15px;font-weight:800;}
 #yearDetailBody{padding-bottom:24px;}
 /* v1.38 — 年間編集も月間編集と同じ全画面ガラスダイアログ。 */
 #yearEditor{outline:none;}
@@ -3562,7 +3567,7 @@ html.year-compact #yearBack{min-height:39px;}
   function yearCardTile(label,name){const cell=yearEl('div','year-card-tile');cell.append(yearEl('span','',label),yearEl('strong','',name));return cell;}
   function yearPair(parent,left,right,cls=''){
     const pair=yearEl('div','year-card-pair'+(cls?' '+cls:''));
-    pair.append(yearCardTile(...left),yearEl('span','year-card-arrow','→'),yearCardTile(...right));parent.append(pair);
+    pair.append(yearCardTile(...left),yearEl('span','year-card-arrow','>'),yearCardTile(...right));parent.append(pair);
   }
   function yearMatrix(parent,data){
     const table=yearEl('table','year-detail-matrix');table.setAttribute('aria-label','年間のテーマ・影響・結果');
@@ -3620,8 +3625,10 @@ html.year-compact #yearBack{min-height:39px;}
   }
   function yearVerticalProse(parent,raw,data){
     const lines=raw.split('\n');let plain=[];
+    const roleHeading=line=>/^(?:[■□◆◇●○▪︎•・*#\s]+)?(?:テーマ|影響|結果)(?:の(?:カード|流れ|縦読み))?\s*[:：]?\s*$/.test(line.trim().normalize('NFKC'));
     const flush=()=>{yearProse(parent,plain.join('\n'));plain=[];};
     for(let i=0;i<lines.length;i++){
+      if(roleHeading(lines[i])){flush();parent.append(yearEl('h3','year-sub-label',lines[i].trim().replace(/^[■□◆◇●○▪︎•・*#\s]+/,'').replace(/[:：]\s*$/,'')));continue;}
       const match=yearVerticalMatch(lines[i],data);
       if(!match){plain.push(lines[i]);continue;}
       flush();
@@ -3639,7 +3646,7 @@ html.year-compact #yearBack{min-height:39px;}
       const roleHeading=line=>/^(?:[■□◆◇●○▪︎•・*#\s]+)?(?:テーマ|影響|結果)(?:の(?:カード|流れ|縦読み))?\s*[:：]?\s*$/.test(line.trim().normalize('NFKC'));
       while(j<lines.length&&!yearVerticalMatch(lines[j],data)&&!roleHeading(lines[j])){copy.push(lines[j]);j++;}
       while(copy.length&&!copy[copy.length-1].trim())copy.pop();
-      if(match.label)parent.append(yearEl('div','year-sub-label',match.label));
+      if(match.label)parent.append(yearEl('h3','year-sub-label',match.label));
       const group=yearEl('div','year-vertical-group'+(copy.length?'':' no-copy')+(match.names.length>4?' long-track':''));
       const track=yearEl('ol','year-vertical-track');track.setAttribute('aria-label',`${['テーマ','影響','結果'][match.role]}の流れ`);
       match.names.forEach((name,k)=>{const step=yearEl('li','year-vertical-step');step.setAttribute('aria-label',`${match.first+k}月 ${name}`);step.append(yearEl('span','',String(match.first+k)),yearEl('strong','',name));track.append(step);});
@@ -3664,7 +3671,7 @@ html.year-compact #yearBack{min-height:39px;}
     const quarter=key==='3か月ごとの流れ', connection=key==='月をまたぐつながり';
     if(!quarter&&!connection){yearProse(section,raw);return;}
     // 行頭の期間・月間接続のみを小見出しとして認識。本文中の文には反応しない。
-    const pattern=quarter?/^\s*(\d{1,2})\s*月?\s*[〜～~–－-]\s*(\d{1,2})\s*月(?:(?:\s*[｜|：:]\s*|[ \t　]+)(.*))?\s*$/ : /^\s*(\d{1,2})\s*月(?:末)?\s*[→➡⇒]\s*(\d{1,2})\s*月(?:\s*[｜|：:]\s*(.*))?\s*$/;
+    const pattern=quarter?/^\s*(\d{1,2})\s*月?\s*[〜～~–－-]\s*(\d{1,2})\s*月(?:(?:\s*[｜|：:]\s*|[ \t　]+)(.*))?\s*$/ : /^\s*(\d{1,2})\s*月(?:末|の結果)?\s*(?:->|[→➡⇒>＞])\s*(\d{1,2})\s*月(?:のテーマ)?(?:(?:\s*[｜|：:]\s*|[ \t　]+)(.*))?\s*$/;
     let intro=[],block=null;const blocks=[];
     for(const line of raw.split('\n')){
       const m=line.match(pattern);const first=m?Number(m[1]):0,last=m?Number(m[2]):0;
@@ -3678,7 +3685,13 @@ html.year-compact #yearBack{min-height:39px;}
       // 月ラベルは矩形・カード上にあるので期間の見出しを重ねない。
       // 接続の見出しも左右のカードに月が表示されるため省略する。
       if(quarter){const rail=yearEl('div','year-quarter-rail');for(let n=b.first;n<=b.last;n++)rail.append(yearEl('span','',`${n}月`));sub.append(rail);}
-      else yearPair(sub,[`${b.first}月の結果`,data.months[b.first].cards[2]],[`${b.last}月のテーマ`,data.months[b.last].cards[0]]);
+      else{const rail=yearEl('div','year-bridge-rail');rail.append(yearEl('span','',`${b.first}月の結果`),yearEl('span','year-card-arrow','>'),yearEl('span','',`${b.last}月のテーマ`));sub.append(rail);
+        const norm=t=>t.normalize('NFKC').trim().replace(/[\s\uFE0E\uFE0F]/g,'');
+        const left=data.months[b.first].cards[2],right=data.months[b.last].cards[0];
+        const duplicate=t=>{const parts=norm(t).split(/(?:->|[→➡⇒>])/u);return parts.length===2&&norm(parts[0])===norm(left)&&norm(parts[1])===norm(right);};
+        if(duplicate(b.title))b.title='';
+        b.lines=b.lines.filter(line=>!duplicate(line));
+      }
       if(b.title)sub.append(yearEl('h3','',b.title));
       yearProse(sub,b.lines.join('\n'));section.append(sub);
     }
@@ -3688,15 +3701,16 @@ html.year-compact #yearBack{min-height:39px;}
     for(let n=1;n<=12;n++){
       const m=data.months[n],section=yearEl('section','year-detail-section');section.dataset.focus=`m${n}`;
       yearSectionHead(section,yearMonthEnglish[n-1],`${n}月`);
-      const cards=yearEl('div','year-detail-cards');m.cards.forEach((name,i)=>{if(i)cards.append(yearEl('span','year-card-arrow','→'));cards.append(yearCardTile(['テーマ','影響','結果'][i],name));});section.append(cards);
+      const cards=yearEl('div','year-detail-cards');m.cards.forEach((name,i)=>{if(i)cards.append(yearEl('span','year-card-arrow','>'));cards.append(yearCardTile(['テーマ','影響','結果'][i],name));});section.append(cards);
       if(m.title)section.append(yearEl('h3','year-month-title',m.title));yearProse(section,m.body);body.append(section);
     }
     const keys=[...yearSectionNames.filter(k=>Object.hasOwn(data.extras,k)),...Object.keys(data.extras).filter(k=>!yearSectionNames.includes(k))];
     for(const k of keys){const section=yearEl('section','year-detail-section');section.dataset.focus=`e:${k}`;yearSectionHead(section,yearSectionEnglish[yearSectionNames.indexOf(k)]||'READING',k);yearStructuredExtra(section,k,data.extras[k],data);body.append(section);}
     const pad=yearEl('div');pad.id='yearDetailPad';pad.setAttribute('aria-hidden','true');body.append(pad);
   }
+  function fitYearTracks(){const body=$('yearDetailBody');for(const track of body.querySelectorAll('.year-vertical-track'))track.style.setProperty('--year-track-top',Math.min(10,body.clientHeight-track.offsetHeight-12)+'px');}
   function scrollYearFocus(key){const b=$('yearDetailBody'),pad=$('yearDetailPad');if(pad)pad.style.height=`${Math.max(0,b.clientHeight-80)}px`;const section=[...b.querySelectorAll('[data-focus]')].find(x=>x.dataset.focus===key);if(section)b.scrollTop=b.scrollTop+section.getBoundingClientRect().top-b.getBoundingClientRect().top-10;else b.scrollTop=0;}
-  function openYearDetail(key){makeYearDetail();const dlg=$('yearDetail');fadeInDialog(dlg);scrollYearFocus(key);requestAnimationFrame(()=>{scrollYearFocus(key);requestAnimationFrame(()=>scrollYearFocus(key));});}
+  function openYearDetail(key){makeYearDetail();const dlg=$('yearDetail');fadeInDialog(dlg);scrollYearFocus(key);requestAnimationFrame(()=>{fitYearTracks();scrollYearFocus(key);requestAnimationFrame(()=>{fitYearTracks();scrollYearFocus(key);});});}
   function closeYearDetail(){fadeOutDialog($('yearDetail'));}
   let yearEditorClosing=false;
   // 月間編集と同じく、閉じた後にスクロール位置だけを復元する。
