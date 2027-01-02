@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="pecoyomi" />
   <title>pecoyomi</title>
-  <!-- pecoyomi v1.45 -->
+  <!-- pecoyomi v1.49 -->
   <style>
     :root{
       --bg:#FFFAFC;
@@ -3643,7 +3643,6 @@ html.year-compact #yearBack{min-height:39px;}
       while(j<lines.length&&!lines[j].trim())j++;
       // 空行は段落区切りとして保持し、次のカード列・役割見出しまでを右側に収録。
       const copy=[];
-      const roleHeading=line=>/^(?:[■□◆◇●○▪︎•・*#\s]+)?(?:テーマ|影響|結果)(?:の(?:カード|流れ|縦読み))?\s*[:：]?\s*$/.test(line.trim().normalize('NFKC'));
       while(j<lines.length&&!yearVerticalMatch(lines[j],data)&&!roleHeading(lines[j])){copy.push(lines[j]);j++;}
       while(copy.length&&!copy[copy.length-1].trim())copy.pop();
       if(match.label)parent.append(yearEl('h3','year-sub-label',match.label));
