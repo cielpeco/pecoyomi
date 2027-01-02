@@ -2173,21 +2173,19 @@ html.year-settled:not(.year-leaving) #yearScreen.is-active::before{
 @media(max-width:340px){.monthly-layout .monthly-flow:not(.is-single) .monthly-step{flex:1 1 40%;}.monthly-layout .monthly-group{gap:7px;}.monthly-layout .monthly-frame{padding-inline:7px;}}
 
 
-/* v1.65 — 月間は落ち着いたローズ系のアクセント。本文・年間の配色は維持。 */
+/* v1.66 — 年間と同じ色の役割分担。月間のアクセント色のみローズ系。 */
 #readingDialog,.monthly-layout{
   --month-accent:#a05d7e;
   --month-accent-secondary:#9a6a83;
   --month-accent-soft:#b77b98;
-  --month-accent-line:#b77b9880;
+  --month-accent-line:#b77b9888;
 }
-#readingDialog .section-kicker{color:var(--month-accent-secondary);}
-#readingDialog .section-rule{background:var(--month-accent-line);}
 .monthly-layout .monthly-subhead,.monthly-layout .monthly-frame legend{color:var(--month-accent);}
 .monthly-layout .monthly-frame{border-color:var(--month-accent-line);}
-.monthly-layout .monthly-quote{border-left-color:var(--month-accent-line);}
-.monthly-layout .year-card-tile span,.monthly-layout .monthly-compare-head,.monthly-layout .monthly-group-label,.monthly-layout .monthly-chip{color:var(--month-accent-secondary);}
-.monthly-layout .monthly-group-label b{color:var(--month-accent);}
-.monthly-layout .year-card-arrow,.monthly-layout .monthly-theme-pair .theme-separator{color:var(--month-accent-soft);}
+.monthly-layout .monthly-quote{border-left-color:#b77b9880;}
+.monthly-layout .year-card-tile span,.monthly-layout .monthly-group-label,.monthly-layout .monthly-chip{color:var(--month-accent-secondary);}
+.monthly-layout .monthly-group-label b,.monthly-layout .year-card-arrow{color:var(--month-accent-soft);}
+/* 大見出しの欧文・水平線、比較の補助見出し、×は元のニュートラル色を継承。 */
 /* 年間詳細のスクロール連動パーティクルを月間詳細にも。文字・タップ・座標には干渉しない。 */
 #readingDialog .modal{position:relative;isolation:isolate;}
 #readingBody{position:relative;z-index:1;}
