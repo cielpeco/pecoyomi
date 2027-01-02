@@ -2127,7 +2127,10 @@ html.year-settled:not(.year-leaving) #yearScreen.is-active::before{
 .monthly-layout .monthly-copy{white-space:pre-wrap;margin:0 0 1em;line-height:inherit;}
 .monthly-layout > :last-child{margin-bottom:0;}
 .monthly-layout .monthly-copy + .monthly-copy{margin-top:0;}
-.monthly-layout .monthly-subhead{font-size:16px;line-height:1.4;margin:36px 0 12px;letter-spacing:.04em;color:#7d6990;}
+/* v1.64 — 小見出しのマーカーを1行目の行ボックス中央に固定。 */
+.monthly-layout .monthly-subhead{font-size:16px;line-height:1.4;margin:36px 0 12px;letter-spacing:.04em;color:#7d6990;align-items:flex-start;}
+.monthly-layout .monthly-subhead::before{margin-top:.325em;}
+.monthly-layout .monthly-subhead-text{min-width:0;flex:1;overflow-wrap:anywhere;}
 .monthly-layout > .monthly-subhead:first-child{margin-top:0;}
 .monthly-layout .monthly-quote{margin:14px 0;padding:4px 0 4px 13px;border-left:2px solid #a58db380;color:var(--ink);white-space:pre-wrap;}
 .monthly-layout .monthly-list{margin:12px 0;padding-left:1.35em;}
@@ -2553,7 +2556,7 @@ html.year-settled:not(.year-leaving) #yearScreen.is-active::before{
         }
       }
       const h=t.match(/^■\s*(.+)$/);
-      if(h){flush();out.push(`<h3 class="year-sub-label monthly-subhead">${monthlyInline(h[1])}</h3>`);continue;}
+      if(h){flush();out.push(`<h3 class="year-sub-label monthly-subhead"><span class="monthly-subhead-text">${monthlyInline(h[1])}</span></h3>`);continue;}
       if(/^>\s*/.test(t)){
         flush();const q=[t.replace(/^>\s?/, '')];
         while(i+1<lines.length && /^\s*>/.test(lines[i+1]))q.push(lines[++i].trim().replace(/^>\s?/,''));
